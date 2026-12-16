@@ -48,6 +48,49 @@
         .review { padding: 16px 0; border-bottom: 1px solid var(--border); }
         .review:last-child { border-bottom: none; }
         .review-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+
+        /* Register-to-view gate (guests only) — same pattern as worker.html */
+        .register-gate {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .register-gate h3 {
+            margin: 0 0 10px;
+            color: var(--primary);
+            font-size: 1.15rem;
+        }
+        .register-gate p {
+            margin: 0 0 14px;
+            color: var(--text);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .register-gate .gate-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .register-gate .gate-actions a {
+            min-width: 140px;
+            text-align: center;
+        }
+        .contact-locked {
+            background: #f8fafc;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 16px;
+        }
+        .contact-locked p {
+            margin: 0 0 12px;
+            color: var(--text-light);
+        }
     </style>
 </head>
 <body>
@@ -117,6 +160,7 @@
                 currentJob = job;
                 clientId = job.client_id;
                 const p = job.profiles || {};
+                const isLoggedIn = !!(currentUser && currentUser.id);
                 const phoneNum = (p.phone || '').replace(/\D/g, '');
                 let local = phoneNum;
                 if (local.indexOf('237') === 0) local = local.substring(3);
@@ -195,8 +239,12 @@
                     `;
                 } else if (!currentUser) {
                     rateClientHtml = `
-                        <div class="rate-form">
-                            <p>${t('login_to_rate_client').replace('login', '<a href="login.html">login</a>')}</p>
+                        <div class="rate-form contact-locked">
+                            <p><strong>🔒 ${t('login_to_rate_client')}</strong></p>
+                            <p style="margin-bottom:12px;">Only registered users can rate clients.</p>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                                <a href="login.html" class="btn-primary">Register / Login</a>
+                            </div>
                         </div>
                     `;
                 }
@@ -218,8 +266,11 @@
                     }
                 }
 
+                // Contact: only for logged-in users (same rule as worker profiles)
                 let contactSection = '';
-                if (isOpen) {
+                if (!isOpen) {
+                    contactSection = `<p style="color: var(--text-light); font-weight: 600;">${t('this_job_is_closed')}</p>`;
+                } else if (isLoggedIn) {
                     if (p.phone) {
                         contactSection = `
                             <div class="client-contact-box">
@@ -235,7 +286,33 @@
                         contactSection = `<p style="color: var(--text-light);">${t('no_phone_provided')}</p>`;
                     }
                 } else {
-                    contactSection = `<p style="color: var(--text-light); font-weight: 600;">${t('this_job_is_closed')}</p>`;
+                    contactSection = `
+                        <div class="contact-locked">
+                            <p><strong>🔒 Contact details are only available to registered users.</strong></p>
+                            <p>Create a free account to call or WhatsApp the client who posted this job.</p>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+                                <a href="login.html" class="btn-primary">Register / Login free</a>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Banner for guests
+                let registerGateHtml = '';
+                if (!isLoggedIn) {
+                    registerGateHtml = `
+                        <div class="register-gate">
+                            <h3>🔒 Client contact is for registered users</h3>
+                            <p>
+                                You can see this job’s title, category, location, budget and description.
+                                To view the client’s phone / WhatsApp and contact them, please register or log in — it’s free.
+                            </p>
+                            <div class="gate-actions">
+                                <a href="login.html" class="btn-primary">Register / Login</a>
+                                <a href="jobs.html" class="btn-secondary">Back to jobs</a>
+                            </div>
+                        </div>
+                    `;
                 }
 
                 const catDisplay = getCategoryDisplayName(job.category || 'Others');
@@ -257,6 +334,7 @@
                 })();
 
                 container.innerHTML = `
+                    ${registerGateHtml}
                     <div class="status-banner ${statusBannerClass}">${statusText}</div>
                     
                     <div class="job-detail-header">
