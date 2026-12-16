@@ -51,7 +51,6 @@
                 <select id="categoryFilter">
                     <option value="" data-i18n="all_categories">All Categories</option>
                     <option value="Plumbing">Plumbing</option>
-                    <option value="Plumber">Plumber</option>
                     <option value="Electrical">Electrical</option>
                     <option value="Carpentry">Carpentry</option>
                     <option value="Cleaning">Cleaning</option>
@@ -76,6 +75,15 @@
                     <option value="Stay at Home Nurse">Stay at Home Nurse</option>
                     <option value="Security Guard">Security Guard</option>
                     <option value="Gardener">Gardener</option>
+                    <option value="General Electronics Repairs">General Electronics Repairs</option>
+                    <option value="Solar Installations">Solar Installations</option>
+                    <option value="Drivers">Drivers</option>
+                    <option value="Fashion Designer">Fashion Designer</option>
+                    <option value="Web Designer">Web Designer</option>
+                    <option value="Cook">Cook</option>
+                    <option value="Tiler">Tiler</option>
+                    <option value="Staff Man">Staff Man</option>
+                    <option value="Blocks Supplies">Blocks Supplies</option>
                     <option value="Others">Others</option>
                 </select>
                 <button type="button" onclick="performSearch()" class="btn-primary" data-i18n="search">Search</button>
@@ -94,12 +102,14 @@
     <script src="app.js"></script>
     <script>
         var STANDARD_CATEGORIES = [
-            'Plumbing', 'Plumber', 'Electrical', 'Carpentry', 'Cleaning', 'Painting', 'Masonry',
+            'Plumbing', 'Electrical', 'Carpentry', 'Cleaning', 'Painting', 'Masonry',
             'Builder', 'Welder',
             'Auto Mechanics', 'Phone/Laptop Repair', 'Hairdressing', 'Catering',
             'Nanny', 'House help', 'General Labour', 'Laundry services', 'Transporter',
             'Errands', 'Construction Engineer', 'Teacher/Tutors', 'Lawyer',
-            'Family Doctors', 'Stay at Home Nurse', 'Security Guard', 'Gardener'
+            'Family Doctors', 'Stay at Home Nurse', 'Security Guard', 'Gardener',
+            'General Electronics Repairs', 'Solar Installations', 'Drivers',
+            'Fashion Designer', 'Web Designer', 'Cook', 'Tiler', 'Staff Man', 'Blocks Supplies'
         ];
 
         function isStandardCategory(cat) {
