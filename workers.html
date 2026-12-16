@@ -66,11 +66,14 @@
                 <select id="categoryFilter">
                     <option value="" data-i18n="all_categories">All Categories</option>
                     <option value="Plumbing">Plumbing</option>
+                    <option value="Plumber">Plumber</option>
                     <option value="Electrical">Electrical</option>
                     <option value="Carpentry">Carpentry</option>
                     <option value="Cleaning">Cleaning</option>
                     <option value="Painting">Painting</option>
                     <option value="Masonry">Masonry</option>
+                    <option value="Builder">Builder</option>
+                    <option value="Welder">Welder</option>
                     <option value="Auto Mechanics">Auto Mechanics</option>
                     <option value="Phone/Laptop Repair">Phone/Laptop Repair</option>
                     <option value="Hairdressing">Hairdressing</option>
@@ -127,7 +130,8 @@
     <script src="app.js"></script>
     <script>
         var STANDARD_CATEGORIES = [
-            'Plumbing', 'Electrical', 'Carpentry', 'Cleaning', 'Painting', 'Masonry',
+            'Plumbing', 'Plumber', 'Electrical', 'Carpentry', 'Cleaning', 'Painting', 'Masonry',
+            'Builder', 'Welder',
             'Auto Mechanics', 'Phone/Laptop Repair', 'Hairdressing', 'Catering',
             'Nanny', 'House help', 'General Labour', 'Laundry services', 'Transporter',
             'Errands', 'Construction Engineer', 'Teacher/Tutors', 'Lawyer',
@@ -273,23 +277,23 @@
                 if (town) {
                     var townLower = town.toLowerCase();
                     var byTown = [];
-                    for (var t = 0; t < filtered.length; t++) {
-                        var loc = (filtered[t].profiles && filtered[t].profiles.location) ? filtered[t].profiles.location.toLowerCase() : '';
-                        if (loc.indexOf(townLower) !== -1) byTown.push(filtered[t]);
+                    for (var tIdx = 0; tIdx < filtered.length; tIdx++) {
+                        var loc = (filtered[tIdx].profiles && filtered[tIdx].profiles.location) ? filtered[tIdx].profiles.location.toLowerCase() : '';
+                        if (loc.indexOf(townLower) !== -1) byTown.push(filtered[tIdx]);
                     }
                     filtered = byTown;
                 }
 
                 if (query) {
                     var byQuery = [];
-                    for (var q = 0; q < filtered.length; q++) {
-                        var w = filtered[q];
-                        var name = (w.profiles && w.profiles.full_name) ? w.profiles.full_name.toLowerCase() : '';
-                        var cat = (w.category || '').toLowerCase();
-                        var loc = (w.profiles && w.profiles.location) ? w.profiles.location.toLowerCase() : '';
-                        var desc = (w.description || '').toLowerCase();
-                        if (name.indexOf(query) !== -1 || cat.indexOf(query) !== -1 || loc.indexOf(query) !== -1 || desc.indexOf(query) !== -1) {
-                            byQuery.push(w);
+                    for (var qIdx = 0; qIdx < filtered.length; qIdx++) {
+                        var ww = filtered[qIdx];
+                        var name = (ww.profiles && ww.profiles.full_name) ? ww.profiles.full_name.toLowerCase() : '';
+                        var cat2 = (ww.category || '').toLowerCase();
+                        var loc2 = (ww.profiles && ww.profiles.location) ? ww.profiles.location.toLowerCase() : '';
+                        var desc = (ww.description || '').toLowerCase();
+                        if (name.indexOf(query) !== -1 || cat2.indexOf(query) !== -1 || loc2.indexOf(query) !== -1 || desc.indexOf(query) !== -1) {
+                            byQuery.push(ww);
                         }
                     }
                     filtered = byQuery;
@@ -307,16 +311,16 @@
                     renderWorkers(filtered, container);
                 } else {
                     var html = '';
-                    for (var i = 0; i < filtered.length; i++) {
-                        var w = filtered[i];
-                        var name = (w.profiles && w.profiles.full_name) ? w.profiles.full_name : 'Worker';
-                        var avatar = (w.profiles && w.profiles.avatar_url) ? w.profiles.avatar_url : '';
-                        var loc = (w.profiles && w.profiles.location) ? w.profiles.location : 'Cameroon';
-                        html += '<div class="worker-card" onclick="location.href=\'worker.html?id=' + w.id + '\'">' +
-                            (avatar ? '<div class="worker-avatar"><img src="' + avatar + '" alt="' + name + '"></div>' : '') +
-                            '<h3>' + name + '</h3>' +
-                            '<p class="worker-category">' + (w.category || '') + '</p>' +
-                            '<p class="worker-location">📍 ' + loc + '</p>' +
+                    for (var ri = 0; ri < filtered.length; ri++) {
+                        var rw = filtered[ri];
+                        var rname = (rw.profiles && rw.profiles.full_name) ? rw.profiles.full_name : 'Worker';
+                        var avatar = (rw.profiles && rw.profiles.avatar_url) ? rw.profiles.avatar_url : '';
+                        var rloc = (rw.profiles && rw.profiles.location) ? rw.profiles.location : 'Cameroon';
+                        html += '<div class="worker-card" onclick="location.href=\'worker.html?id=' + rw.id + '\'">' +
+                            (avatar ? '<div class="worker-avatar"><img src="' + avatar + '" alt="' + rname + '"></div>' : '') +
+                            '<h3>' + rname + '</h3>' +
+                            '<p class="worker-category">' + (rw.category || '') + '</p>' +
+                            '<p class="worker-location">📍 ' + rloc + '</p>' +
                             '<button class="btn-small">View Profile</button>' +
                             '</div>';
                     }
