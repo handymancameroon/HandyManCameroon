@@ -66,11 +66,13 @@
                             <option value="Phone/Laptop Repair">Phone/Laptop Repair</option>
                             <option value="Hairdressing">Hairdressing</option>
                             <option value="Catering">Catering</option>
+                            <option value="Cook">Cook</option>
                             <option value="Nanny">Nanny</option>
                             <option value="House help">House help</option>
                             <option value="General Labour">General Labour</option>
                             <option value="Laundry services">Laundry services</option>
                             <option value="Transporter">Transporter</option>
+                            <option value="Drivers">Drivers</option>
                             <option value="Errands">Errands</option>
                             <option value="Construction Engineer">Construction Engineer</option>
                             <option value="Teacher/Tutors">Teacher/Tutors</option>
@@ -81,10 +83,8 @@
                             <option value="Gardener">Gardener</option>
                             <option value="General Electronics Repairs">General Electronics Repairs</option>
                             <option value="Solar Installations">Solar Installations</option>
-                            <option value="Drivers">Drivers</option>
                             <option value="Fashion Designer">Fashion Designer</option>
                             <option value="Web Designer">Web Designer</option>
-                            <option value="Cook">Cook</option>
                             <option value="Tiler">Tiler</option>
                             <option value="Staff Man">Staff Man</option>
                             <option value="Blocks Supplies">Blocks Supplies</option>
@@ -153,7 +153,6 @@
             await checkAuth();
             applyLanguage();
 
-            // Live 5-word limit on custom category
             var customCat = document.getElementById('jCustomCategory');
             if (customCat) {
                 customCat.addEventListener('input', function () {
