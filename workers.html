@@ -71,15 +71,19 @@
                     <option value="Cleaning">Cleaning</option>
                     <option value="Painting">Painting</option>
                     <option value="Masonry">Masonry</option>
+                    <option value="Builder">Builder</option>
+                    <option value="Welder">Welder</option>
                     <option value="Auto Mechanics">Auto Mechanics</option>
                     <option value="Phone/Laptop Repair">Phone/Laptop Repair</option>
                     <option value="Hairdressing">Hairdressing</option>
                     <option value="Catering">Catering</option>
+                    <option value="Cook">Cook</option>
                     <option value="Nanny">Nanny</option>
                     <option value="House help">House help</option>
                     <option value="General Labour">General Labour</option>
                     <option value="Laundry services">Laundry services</option>
                     <option value="Transporter">Transporter</option>
+                    <option value="Drivers">Drivers</option>
                     <option value="Errands">Errands</option>
                     <option value="Construction Engineer">Construction Engineer</option>
                     <option value="Teacher/Tutors">Teacher/Tutors</option>
@@ -90,10 +94,8 @@
                     <option value="Gardener">Gardener</option>
                     <option value="General Electronics Repairs">General Electronics Repairs</option>
                     <option value="Solar Installations">Solar Installations</option>
-                    <option value="Drivers">Drivers</option>
                     <option value="Fashion Designer">Fashion Designer</option>
                     <option value="Web Designer">Web Designer</option>
-                    <option value="Cook">Cook</option>
                     <option value="Tiler">Tiler</option>
                     <option value="Staff Man">Staff Man</option>
                     <option value="Blocks Supplies">Blocks Supplies</option>
@@ -137,12 +139,13 @@
     <script>
         var STANDARD_CATEGORIES = [
             'Plumbing', 'Electrical', 'Carpentry', 'Cleaning', 'Painting', 'Masonry',
-            'Auto Mechanics', 'Phone/Laptop Repair', 'Hairdressing', 'Catering',
+            'Builder', 'Welder',
+            'Auto Mechanics', 'Phone/Laptop Repair', 'Hairdressing', 'Catering', 'Cook',
             'Nanny', 'House help', 'General Labour', 'Laundry services', 'Transporter',
-            'Errands', 'Construction Engineer', 'Teacher/Tutors', 'Lawyer',
+            'Drivers', 'Errands', 'Construction Engineer', 'Teacher/Tutors', 'Lawyer',
             'Family Doctors', 'Stay at Home Nurse', 'Security Guard', 'Gardener',
-            'General Electronics Repairs', 'Solar Installations', 'Drivers',
-            'Fashion Designer', 'Web Designer', 'Cook', 'Tiler', 'Staff Man', 'Blocks Supplies'
+            'General Electronics Repairs', 'Solar Installations', 'Fashion Designer',
+            'Web Designer', 'Tiler', 'Staff Man', 'Blocks Supplies'
         ];
 
         var searchInProgress = false;
@@ -284,23 +287,23 @@
                 if (town) {
                     var townLower = town.toLowerCase();
                     var byTown = [];
-                    for (var t = 0; t < filtered.length; t++) {
-                        var loc = (filtered[t].profiles && filtered[t].profiles.location) ? filtered[t].profiles.location.toLowerCase() : '';
-                        if (loc.indexOf(townLower) !== -1) byTown.push(filtered[t]);
+                    for (var tIdx = 0; tIdx < filtered.length; tIdx++) {
+                        var loc = (filtered[tIdx].profiles && filtered[tIdx].profiles.location) ? filtered[tIdx].profiles.location.toLowerCase() : '';
+                        if (loc.indexOf(townLower) !== -1) byTown.push(filtered[tIdx]);
                     }
                     filtered = byTown;
                 }
 
                 if (query) {
                     var byQuery = [];
-                    for (var q = 0; q < filtered.length; q++) {
-                        var w = filtered[q];
-                        var name = (w.profiles && w.profiles.full_name) ? w.profiles.full_name.toLowerCase() : '';
-                        var cat = (w.category || '').toLowerCase();
-                        var loc = (w.profiles && w.profiles.location) ? w.profiles.location.toLowerCase() : '';
-                        var desc = (w.description || '').toLowerCase();
-                        if (name.indexOf(query) !== -1 || cat.indexOf(query) !== -1 || loc.indexOf(query) !== -1 || desc.indexOf(query) !== -1) {
-                            byQuery.push(w);
+                    for (var qIdx = 0; qIdx < filtered.length; qIdx++) {
+                        var w2 = filtered[qIdx];
+                        var name = (w2.profiles && w2.profiles.full_name) ? w2.profiles.full_name.toLowerCase() : '';
+                        var cat = (w2.category || '').toLowerCase();
+                        var loc2 = (w2.profiles && w2.profiles.location) ? w2.profiles.location.toLowerCase() : '';
+                        var desc = (w2.description || '').toLowerCase();
+                        if (name.indexOf(query) !== -1 || cat.indexOf(query) !== -1 || loc2.indexOf(query) !== -1 || desc.indexOf(query) !== -1) {
+                            byQuery.push(w2);
                         }
                     }
                     filtered = byQuery;
@@ -318,16 +321,19 @@
                     renderWorkers(filtered, container);
                 } else {
                     var html = '';
-                    for (var i = 0; i < filtered.length; i++) {
-                        var w = filtered[i];
-                        var name = (w.profiles && w.profiles.full_name) ? w.profiles.full_name : 'Worker';
-                        var avatar = (w.profiles && w.profiles.avatar_url) ? w.profiles.avatar_url : '';
-                        var loc = (w.profiles && w.profiles.location) ? w.profiles.location : 'Cameroon';
-                        html += '<div class="worker-card" onclick="location.href=\'worker.html?id=' + w.id + '\'">' +
-                            (avatar ? '<div class="worker-avatar"><img src="' + avatar + '" alt="' + name + '"></div>' : '') +
-                            '<h3>' + name + '</h3>' +
-                            '<p class="worker-category">' + (w.category || '') + '</p>' +
-                            '<p class="worker-location">📍 ' + loc + '</p>' +
+                    for (var i2 = 0; i2 < filtered.length; i2++) {
+                        var w3 = filtered[i2];
+                        var name3 = (w3.profiles && w3.profiles.full_name) ? w3.profiles.full_name : 'Worker';
+                        var avatar = (w3.profiles && w3.profiles.avatar_url) ? w3.profiles.avatar_url : '';
+                        var loc3 = (w3.profiles && w3.profiles.location) ? w3.profiles.location : 'Cameroon';
+                        var catLabel = (typeof getCategoryDisplayName === 'function')
+                            ? getCategoryDisplayName(w3.category || '')
+                            : (w3.category || '');
+                        html += '<div class="worker-card" onclick="location.href=\'worker.html?id=' + w3.id + '\'">' +
+                            (avatar ? '<div class="worker-avatar"><img src="' + avatar + '" alt="' + name3 + '"></div>' : '') +
+                            '<h3>' + name3 + '</h3>' +
+                            '<p class="worker-category">' + catLabel + '</p>' +
+                            '<p class="worker-location">📍 ' + loc3 + '</p>' +
                             '<button class="btn-small">View Profile</button>' +
                             '</div>';
                     }
