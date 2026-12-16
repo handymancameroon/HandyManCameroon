@@ -1,7 +1,7 @@
 /**
  * Handy Man Buea — Core Application Logic
- * Version: 1.7.5 (Share URL fixed + QR code added – full restored file)
- * Date: 28 November 2026
+ * Version: 1.7.6 (Category display fix + expanded categories)
+ * Date: 16 December 2026
  *
  * SECURITY NOTES:
  * - Supabase credentials are loaded from config.js
@@ -30,15 +30,19 @@ const FALLBACK_CATEGORIES = [
     {name: 'Cleaning', icon: '🧹', description: 'Domestic, office, deep cleaning'},
     {name: 'Painting', icon: '🎨', description: 'Interior and exterior painting'},
     {name: 'Masonry', icon: '🧱', description: 'Bricklaying, concrete work, construction'},
+    {name: 'Builder', icon: '🏗️', description: 'Building and general construction'},
+    {name: 'Welder', icon: '🔥', description: 'Welding and metal fabrication'},
     {name: 'Auto Mechanics', icon: '🚗', description: 'Car and motorcycle repairs'},
     {name: 'Phone/Laptop Repair', icon: '💻', description: 'Device repairs and troubleshooting'},
     {name: 'Hairdressing', icon: '💇', description: 'Hair styling, barbing, braiding'},
     {name: 'Catering', icon: '🍲', description: 'Event cooking and food services'},
+    {name: 'Cook', icon: '👨‍🍳', description: 'Home and commercial cooking'},
     {name: 'Nanny', icon: '👶', description: 'Childcare and nanny services'},
     {name: 'House help', icon: '🏠', description: 'Domestic house help and cleaning support'},
     {name: 'General Labour', icon: '💪', description: 'General labour and odd jobs'},
     {name: 'Laundry services', icon: '👕', description: 'Washing, ironing and laundry'},
     {name: 'Transporter', icon: '🚚', description: 'Goods and people transport'},
+    {name: 'Drivers', icon: '🚕', description: 'Private and commercial driving'},
     {name: 'Errands', icon: '🏃', description: 'Running errands and deliveries'},
     {name: 'Construction Engineer', icon: '🏗️', description: 'Construction planning and engineering'},
     {name: 'Teacher/Tutors', icon: '📚', description: 'Teaching and private tutoring'},
@@ -47,6 +51,13 @@ const FALLBACK_CATEGORIES = [
     {name: 'Stay at Home Nurse', icon: '💉', description: 'Home nursing and patient care'},
     {name: 'Security Guard', icon: '🛡️', description: 'Security and guarding services'},
     {name: 'Gardener', icon: '🌿', description: 'Gardening and outdoor maintenance'},
+    {name: 'General Electronics Repairs', icon: '🔌', description: 'Electronics and appliance repairs'},
+    {name: 'Solar Installations', icon: '☀️', description: 'Solar panels and solar systems'},
+    {name: 'Fashion Designer', icon: '👗', description: 'Fashion design and tailoring'},
+    {name: 'Web Designer', icon: '🖥️', description: 'Website and graphic design'},
+    {name: 'Tiler', icon: '⬜', description: 'Floor and wall tiling'},
+    {name: 'Staff Man', icon: '👷', description: 'Site staff and general site help'},
+    {name: 'Blocks Supplies', icon: '🧱', description: 'Building blocks and materials supply'},
     {name: 'Others', icon: '✨', description: 'Other services not listed above'}
 ];
 
@@ -231,15 +242,19 @@ const I18N = {
         cat_Cleaning: "Cleaning",
         cat_Painting: "Painting",
         cat_Masonry: "Masonry",
+        cat_Builder: "Builder",
+        cat_Welder: "Welder",
         cat_Auto_Mechanics: "Auto Mechanics",
         cat_Phone_Laptop_Repair: "Phone/Laptop Repair",
         cat_Hairdressing: "Hairdressing",
         cat_Catering: "Catering",
+        cat_Cook: "Cook",
         cat_Nanny: "Nanny",
         cat_House_help: "House help",
         cat_General_Labour: "General Labour",
         cat_Laundry_services: "Laundry services",
         cat_Transporter: "Transporter",
+        cat_Drivers: "Drivers",
         cat_Errands: "Errands",
         cat_Construction_Engineer: "Construction Engineer",
         cat_Teacher_Tutors: "Teacher/Tutors",
@@ -248,6 +263,13 @@ const I18N = {
         cat_Stay_at_Home_Nurse: "Stay at Home Nurse",
         cat_Security_Guard: "Security Guard",
         cat_Gardener: "Gardener",
+        cat_General_Electronics_Repairs: "General Electronics Repairs",
+        cat_Solar_Installations: "Solar Installations",
+        cat_Fashion_Designer: "Fashion Designer",
+        cat_Web_Designer: "Web Designer",
+        cat_Tiler: "Tiler",
+        cat_Staff_Man: "Staff Man",
+        cat_Blocks_Supplies: "Blocks Supplies",
         cat_Others: "Others"
     },
     fr: {
@@ -427,15 +449,19 @@ const I18N = {
         cat_Cleaning: "Nettoyage",
         cat_Painting: "Peinture",
         cat_Masonry: "Maçonnerie",
+        cat_Builder: "Constructeur",
+        cat_Welder: "Soudeur",
         cat_Auto_Mechanics: "Mécanique auto",
         cat_Phone_Laptop_Repair: "Réparation téléphone/ordinateur",
         cat_Hairdressing: "Coiffure",
         cat_Catering: "Restauration",
+        cat_Cook: "Cuisinier",
         cat_Nanny: "Nounou",
         cat_House_help: "Aide ménagère",
         cat_General_Labour: "Main-d'œuvre générale",
         cat_Laundry_services: "Services de blanchisserie",
         cat_Transporter: "Transporteur",
+        cat_Drivers: "Chauffeurs",
         cat_Errands: "Courses",
         cat_Construction_Engineer: "Ingénieur en construction",
         cat_Teacher_Tutors: "Enseignant/Tuteurs",
@@ -444,6 +470,13 @@ const I18N = {
         cat_Stay_at_Home_Nurse: "Infirmier(ère) à domicile",
         cat_Security_Guard: "Agent de sécurité",
         cat_Gardener: "Jardinier",
+        cat_General_Electronics_Repairs: "Réparations électroniques générales",
+        cat_Solar_Installations: "Installations solaires",
+        cat_Fashion_Designer: "Styliste / Couture",
+        cat_Web_Designer: "Concepteur web",
+        cat_Tiler: "Carreleur",
+        cat_Staff_Man: "Homme de chantier",
+        cat_Blocks_Supplies: "Fourniture de parpaings",
         cat_Others: "Autres"
     }
 };
@@ -455,8 +488,16 @@ function t(key) {
 
 function getCategoryDisplayName(englishName) {
     if (!englishName) return '';
-    var key = 'cat_' + englishName.replace(/[\s\/]+/g, '_');
-    return t(key) || englishName;
+    var name = String(englishName).trim();
+    // If a raw translation key was ever stored, show a clean label
+    if (name.indexOf('cat_') === 0) {
+        name = name.slice(4).replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    var key = 'cat_' + name.replace(/[\s\/]+/g, '_');
+    var lang = localStorage.getItem('handyman_lang') || 'en';
+    var translated = (I18N[lang] && I18N[lang][key]) || (I18N.en && I18N.en[key]);
+    // Never return the cat_ key itself — always a human label
+    return translated || name;
 }
 
 function setLanguage(lang) {
