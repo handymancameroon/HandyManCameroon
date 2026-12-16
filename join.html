@@ -102,10 +102,10 @@
                             <option value="Cleaning">Cleaning</option>
                             <option value="Painting">Painting</option>
                             <option value="Masonry">Masonry</option>
+                            <option value="Builder">Builder</option>
+                            <option value="Welder">Welder</option>
                             <option value="Auto Mechanics">Auto Mechanics</option>
                             <option value="Phone/Laptop Repair">Phone/Laptop Repair</option>
-                            <option value="General Electronics Repairs">General Electronics Repairs</option>
-                            <option value="Solar Installations">Solar Installations</option>
                             <option value="Hairdressing">Hairdressing</option>
                             <option value="Catering">Catering</option>
                             <option value="Cook">Cook</option>
@@ -117,17 +117,19 @@
                             <option value="Drivers">Drivers</option>
                             <option value="Errands">Errands</option>
                             <option value="Construction Engineer">Construction Engineer</option>
-                            <option value="Tiller">Tiller</option>
-                            <option value="Blocks Supplies">Blocks Supplies</option>
-                            <option value="Staff Man">Staff Man</option>
-                            <option value="Fashion Designer">Fashion Designer</option>
-                            <option value="Web Designer">Web Designer</option>
                             <option value="Teacher/Tutors">Teacher/Tutors</option>
                             <option value="Lawyer">Lawyer</option>
                             <option value="Family Doctors">Family Doctors</option>
                             <option value="Stay at Home Nurse">Stay at Home Nurse</option>
                             <option value="Security Guard">Security Guard</option>
                             <option value="Gardener">Gardener</option>
+                            <option value="General Electronics Repairs">General Electronics Repairs</option>
+                            <option value="Solar Installations">Solar Installations</option>
+                            <option value="Fashion Designer">Fashion Designer</option>
+                            <option value="Web Designer">Web Designer</option>
+                            <option value="Tiler">Tiler</option>
+                            <option value="Staff Man">Staff Man</option>
+                            <option value="Blocks Supplies">Blocks Supplies</option>
                             <option value="Others">Others (specify below)</option>
                         </select>
                         <div id="wCustomCategoryField" class="custom-category-field">
@@ -273,54 +275,55 @@
                 var phone = document.getElementById('wPhone').value.trim();
                 var whatsapp = document.getElementById('wWhatsapp').value.trim();
 
-                var avatarUrl = null;
+                if (!town || !category || !description) {
+                    showJoinMessage('Please fill all required fields.', 'error');
+                    return;
+                }
+
+                await supabaseClient.from('profiles').update({
+                    location: town,
+                    is_worker: true
+                }).eq('id', userId);
+
                 var avatarFile = document.getElementById('wAvatar').files[0];
                 if (avatarFile) {
-                    avatarUrl = await uploadFile(avatarFile, 'avatars', userId);
+                    var avatarUrl = await uploadFile(avatarFile, 'avatars', userId);
+                    if (avatarUrl) {
+                        await supabaseClient.from('profiles').update({ avatar_url: avatarUrl }).eq('id', userId);
+                    }
                 }
 
                 var portfolioUrls = [];
-                var portfolioInput = document.getElementById('wPortfolio');
-                if (portfolioInput && portfolioInput.files && portfolioInput.files.length > 0) {
-                    portfolioUrls = await uploadMultipleFiles(portfolioInput.files, 'portfolio', userId, 2);
+                var portfolioFiles = document.getElementById('wPortfolio').files;
+                if (portfolioFiles && portfolioFiles.length > 0) {
+                    portfolioUrls = await uploadMultipleFiles(portfolioFiles, 'portfolio', userId, 2);
                 }
 
-                var profileUpdate = {
-                    is_worker: true,
-                    location: town
-                };
-                if (phone) profileUpdate.phone = phone;
-                if (avatarUrl) profileUpdate.avatar_url = avatarUrl;
-
-                await supabaseClient.from('profiles').update(profileUpdate).eq('id', userId);
-
-                var workerPayload = {
+                var details = {
                     id: userId,
                     category: category,
                     description: description,
                     experience_years: experience,
                     contact_phone: phone || null,
-                    whatsapp_number: whatsapp || phone || null,
+                    whatsapp_number: whatsapp || null,
                     availability: 'Available',
-                    portfolio: portfolioUrls,
                     rating: 0,
                     review_count: 0,
-                    verified: false
+                    portfolio: portfolioUrls.length > 0 ? portfolioUrls : null
                 };
 
                 var { error } = await supabaseClient
                     .from('worker_details')
-                    .upsert([workerPayload], { onConflict: 'id' });
+                    .upsert([details], { onConflict: 'id' });
 
                 if (error) {
                     showJoinMessage('Error: ' + error.message, 'error');
-                    return;
+                } else {
+                    showJoinMessage('Profile created successfully! Redirecting...', 'success');
+                    setTimeout(function () {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
                 }
-
-                showJoinMessage('Profile created successfully! Redirecting...', 'success');
-                setTimeout(function () {
-                    window.location.href = 'dashboard.html';
-                }, 1500);
             } catch (err) {
                 console.error(err);
                 showJoinMessage('Something went wrong. Please try again.', 'error');
@@ -329,9 +332,10 @@
 
         function showJoinMessage(msg, type) {
             var el = document.getElementById('joinMessage');
-            if (!el) return;
-            el.textContent = msg;
-            el.className = 'message' + (type ? ' ' + type : '');
+            if (el) {
+                el.textContent = msg;
+                el.className = 'message ' + (type || '');
+            }
         }
     </script>
 </body>
