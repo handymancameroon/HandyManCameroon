@@ -42,40 +42,69 @@
 
     <link rel="stylesheet" href="style.css">
     <style>
-        /* Catchy urgency slides — homepage only; does not change global CSS */
-        .carousel-content .slide-hook {
+        /* Why Our Services Are Special — homepage only */
+        .why-special {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        .why-special-intro {
+            text-align: center;
+            color: var(--text-light);
+            max-width: 700px;
+            margin: 0 auto 28px;
+            line-height: 1.6;
+            font-size: 1.05rem;
+        }
+        .why-special-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 14px;
+        }
+        .why-special-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: #f8fafc;
+            border: 1px solid var(--border, #e2e8f0);
+            border-radius: 14px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .why-special-list li:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+            border-color: #bfdbfe;
+        }
+        .why-special-list .why-icon {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+        .why-special-list .why-text strong {
             display: block;
+            color: #0f172a;
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+        .why-special-list .why-text span {
+            color: var(--text-light, #64748b);
             font-size: 0.95rem;
-            font-weight: 800;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-            color: #fde68a !important;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.85);
-        }
-        .carousel-content .slide-promise {
-            display: inline-block;
-            margin-top: 4px;
-            margin-bottom: 22px;
-            padding: 8px 14px;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #f59e0b, #ef4444);
-            color: #fff !important;
-            font-size: 0.95rem;
-            font-weight: 700;
-            text-shadow: none;
-            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
-        }
-        .carousel-content h1,
-        .carousel-content h2 {
-            line-height: 1.15;
-        }
-        .carousel-content .btn-primary {
-            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+            line-height: 1.5;
         }
         @media (max-width: 640px) {
-            .carousel-content .slide-hook { font-size: 0.8rem; }
-            .carousel-content .slide-promise { font-size: 0.85rem; padding: 7px 12px; }
+            .why-special-list li { padding: 14px; }
+            .why-special-list .why-icon { width: 38px; height: 38px; font-size: 1.1rem; }
         }
     </style>
 
@@ -147,128 +176,90 @@
 
     <main>
         <section class="hero-carousel" id="heroCarousel" aria-label="Featured services">
-            <!-- 1. General / trust -->
             <div class="carousel-slide active" style="background-image: url('https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=80')">
                 <div class="carousel-content">
-                    <span class="slide-hook">Help is closer than you think</span>
                     <h1 data-i18n="hero_title">Find Trusted Local Help in Cameroon</h1>
                     <p data-i18n="hero_sub">Connect with skilled plumbers, electricians, cleaners, and more — anywhere in Cameroon.</p>
-                    <span class="slide-promise">⚡ We’ve got you covered — get help in about 1 minute</span>
-                    <div>
-                        <a href="workers.html" class="btn-primary" data-i18n="hero_find">Find a Worker</a>
-                        <a href="post-job.html" class="btn-secondary" data-i18n="hero_post">Post a Job</a>
-                    </div>
+                    <a href="workers.html" class="btn-primary" data-i18n="hero_find">Find a Worker</a>
+                    <a href="post-job.html" class="btn-secondary" data-i18n="hero_post">Post a Job</a>
                 </div>
             </div>
-
-            <!-- 2. Car broken -->
-            <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1200&q=80')">
-                <div class="carousel-content">
-                    <span class="slide-hook">Roadside emergency?</span>
-                    <h2>Is your car broken in the middle of nowhere?</h2>
-                    <p>Don’t panic. Local auto mechanics on Handy Man can help you get moving again — fast.</p>
-                    <span class="slide-promise">⚡ We’ve got mechanics nearby — help in about 1 minute</span>
-                    <div>
-                        <a href="workers.html?category=Auto%20Mechanics" class="btn-primary">Find a Mechanic</a>
-                        <a href="post-job.html" class="btn-secondary">Post this Job</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. Darkness / electrician -->
-            <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1200&q=80')">
-                <div class="carousel-content">
-                    <span class="slide-hook">Power problem?</span>
-                    <h2>Stuck in darkness and need an electrician now?</h2>
-                    <p>Faulty wiring, no light, dangerous sparks — find a trusted electrician in your town right away.</p>
-                    <span class="slide-promise">⚡ Electricians ready — connect in about 1 minute</span>
-                    <div>
-                        <a href="workers.html?category=Electrical" class="btn-primary">Find an Electrician</a>
-                        <a href="post-job.html" class="btn-secondary">Post this Job</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 4. Home tutor -->
-            <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80')">
-                <div class="carousel-content">
-                    <span class="slide-hook">For your children’s future</span>
-                    <h2>Do you need a home tutor for your kids?</h2>
-                    <p>Math, English, exam prep — connect with teachers and tutors near you across Cameroon.</p>
-                    <span class="slide-promise">⚡ Tutors available — start in about 1 minute</span>
-                    <div>
-                        <a href="workers.html?category=Teacher%2FTutors" class="btn-primary">Find a Tutor</a>
-                        <a href="post-job.html" class="btn-secondary">Post this Job</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 5. Need a job urgently -->
-            <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=80')">
-                <div class="carousel-content">
-                    <span class="slide-hook">Looking for work?</span>
-                    <h2>Do you urgently need a job?</h2>
-                    <p>Browse open jobs from real clients — plumbing, cleaning, driving, building and more — then contact them directly.</p>
-                    <span class="slide-promise">⚡ New jobs posted daily — check in about 1 minute</span>
-                    <div>
-                        <a href="jobs.html" class="btn-primary">Find Jobs Now</a>
-                        <a href="join.html" class="btn-secondary">Join as Worker</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 6. Plumbing emergency -->
-            <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?auto=format&fit=crop&w=1200&q=80')">
-                <div class="carousel-content">
-                    <span class="slide-hook">Water everywhere?</span>
-                    <h2>Leaking pipe or blocked toilet?</h2>
-                    <p>Stop the damage. Reach a plumber in your area and get the fix started without the stress.</p>
-                    <span class="slide-promise">⚡ Plumbers on hand — help in about 1 minute</span>
-                    <div>
-                        <a href="workers.html?category=Plumbing" class="btn-primary">Find a Plumber</a>
-                        <a href="post-job.html" class="btn-secondary">Post this Job</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 7. Cleaning -->
-            <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80')">
-                <div class="carousel-content">
-                    <span class="slide-hook">Home or office a mess?</span>
-                    <h2>Need your place cleaned — today?</h2>
-                    <p>From deep cleaning to regular house help, find reliable cleaners near you.</p>
-                    <span class="slide-promise">⚡ Cleaners ready — book in about 1 minute</span>
-                    <div>
-                        <a href="workers.html?category=Cleaning" class="btn-primary">Find Cleaners</a>
-                        <a href="post-job.html" class="btn-secondary">Post this Job</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 8. Construction / builders -->
             <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=80')">
                 <div class="carousel-content">
-                    <span class="slide-hook">Building or renovating?</span>
-                    <h2>Need a mason, carpenter or builder?</h2>
-                    <p>From small repairs to full projects — skilled construction workers in Buea, Douala, Yaoundé and beyond.</p>
-                    <span class="slide-promise">⚡ Builders nearby — connect in about 1 minute</span>
-                    <div>
-                        <a href="workers.html?category=Masonry" class="btn-primary">Find Builders</a>
-                        <a href="post-job.html" class="btn-secondary">Post this Job</a>
-                    </div>
+                    <h2 data-i18n="slide2_title">Skilled Construction Workers</h2>
+                    <p data-i18n="slide2_sub">Find masons, carpenters, and builders for your projects in Buea, Douala, Yaoundé and beyond.</p>
+                    <a href="workers.html?category=Masonry" class="btn-primary" data-i18n="slide2_btn">Find Builders</a>
                 </div>
             </div>
-
+            <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80')">
+                <div class="carousel-content">
+                    <h2 data-i18n="slide3_title">Professional Cleaning Services</h2>
+                    <p data-i18n="slide3_sub">Get your home or office sparkling clean with verified local cleaners.</p>
+                    <a href="workers.html?category=Cleaning" class="btn-primary" data-i18n="slide3_btn">Find Cleaners</a>
+                </div>
+            </div>
+            <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1200&q=80')">
+                <div class="carousel-content">
+                    <h2 data-i18n="slide4_title">Expert Electrical Repairs</h2>
+                    <p data-i18n="slide4_sub">Safe and reliable electrical work for your property anywhere in Cameroon.</p>
+                    <a href="workers.html?category=Electrical" class="btn-primary" data-i18n="slide4_btn">Find Electricians</a>
+                </div>
+            </div>
             <div class="carousel-dots" id="carouselDots"></div>
         </section>
 
-        <section class="categories" aria-labelledby="services-heading">
+        <section class="categories" aria-labelledby="why-special-heading">
             <div class="container">
-                <h2 id="services-heading" data-i18n="popular_services">Popular Services</h2>
-                <p style="text-align:center;color:var(--text-light);max-width:700px;margin:0 auto 24px;" data-i18n="services_intro">
-                    Browse plumbing, electrical, carpentry, cleaning, painting, masonry, auto mechanics, phone repair, hairdressing, catering, nanny, house help, laundry, transporter, teachers, lawyers, nurses, security guards, gardeners and more across Cameroon.
+                <h2 id="why-special-heading" style="text-align:center;">Why Our Services Are Special</h2>
+                <p class="why-special-intro">
+                    Handy Man Cameroon is built for real life in Cameroon — trust, safety and speed when you need help at home, on the road, or at work.
                 </p>
-                <!-- Category icons grid intentionally removed so only the text above remains -->
+                <div class="why-special">
+                    <ul class="why-special-list">
+                        <li>
+                            <span class="why-icon" aria-hidden="true">✓</span>
+                            <div class="why-text">
+                                <strong>We check &amp; verify workers</strong>
+                                <span>Every profile goes through our process so you connect with real people — not random strangers online.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="why-icon" aria-hidden="true">⭐</span>
+                            <div class="why-text">
+                                <strong>Rate workers after the job</strong>
+                                <span>Clients can leave honest ratings and comments so the best workers rise to the top for everyone.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="why-icon" aria-hidden="true">🚩</span>
+                            <div class="why-text">
+                                <strong>Report bad behaviour anytime</strong>
+                                <span>If something goes wrong, clients can report a worker in one click — we take safety seriously.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="why-icon" aria-hidden="true">🛡️</span>
+                            <div class="why-text">
+                                <strong>Workers can report clients too</strong>
+                                <span>Fairness both ways: skilled workers are also protected if a client is dishonest or abusive.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="why-icon" aria-hidden="true">⚖️</span>
+                            <div class="why-text">
+                                <strong>Dedicated dispute team</strong>
+                                <span>Our dispute department reviews cases and steps in so problems don’t stay stuck between two people alone.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="why-icon" aria-hidden="true">📍</span>
+                            <div class="why-text">
+                                <strong>Technicians in your locality &amp; quarter</strong>
+                                <span>Help is local — find plumbers, electricians and other pros in your town, neighbourhood and nearby quarters.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </section>
 
