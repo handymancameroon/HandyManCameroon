@@ -21,12 +21,12 @@
         <div class="container">
             <a href="index.html" class="logo">🔧 Handy Man</a>
             <nav class="nav" id="nav">
-                <a href="index.html">Home</a>
-                <a href="workers.html">Find Workers</a>
-                <a href="jobs.html">Find Jobs</a>
-                <a href="login.html" class="btn-secondary">Join as Worker</a>
-                <a href="post-job.html" class="btn-secondary">Post a Job</a>
-                <a href="login.html" class="btn-secondary" id="authBtn">Login</a>
+                <a href="index.html" data-i18n="nav_home">Home</a>
+                <a href="workers.html" data-i18n="nav_workers">Find Workers</a>
+                <a href="jobs.html" data-i18n="nav_jobs">Find Jobs</a>
+                <a href="login.html" class="btn-secondary" data-i18n="nav_join">Join as Worker</a>
+                <a href="post-job.html" class="btn-secondary" data-i18n="nav_post">Post a Job</a>
+                <a href="login.html" class="btn-secondary" id="authBtn" data-i18n="nav_login">Login</a>
             </nav>
             <button class="menu-toggle" id="menuToggle">☰</button>
         </div>
@@ -35,8 +35,8 @@
     <main class="report-page">
         <div class="container">
             <div class="report-box">
-                <h2>🚩 Report an Issue</h2>
-                <p>Help us keep Handy Man safe and trustworthy across Cameroon.</p>
+                <h2 data-i18n="report_title">🚩 Report an Issue</h2>
+                <p data-i18n="report_sub">Help us keep Handy Man safe and trustworthy across Cameroon.</p>
 
                 <div class="target-info" id="targetInfo">
                     <h4 id="targetName">Loading...</h4>
@@ -45,22 +45,22 @@
 
                 <form id="reportForm" onsubmit="handleReport(event)">
                     <div class="form-group">
-                        <label>Reason *</label>
+                        <label data-i18n="report_reason_label">Reason *</label>
                         <select id="reportReason" required>
-                            <option value="">Select a reason</option>
-                            <option value="Fake profile">Fake profile or identity</option>
-                            <option value="Inappropriate behavior">Inappropriate behavior</option>
-                            <option value="Scam or fraud">Scam or fraud</option>
-                            <option value="Job not as described">Job not as described</option>
-                            <option value="Payment issue">Payment issue</option>
-                            <option value="Other">Other</option>
+                            <option value="" data-i18n="report_select_reason">Select a reason</option>
+                            <option value="Fake profile" data-i18n="report_reason_fake">Fake profile or identity</option>
+                            <option value="Inappropriate behavior" data-i18n="report_reason_behavior">Inappropriate behavior</option>
+                            <option value="Scam or fraud" data-i18n="report_reason_scam">Scam or fraud</option>
+                            <option value="Job not as described" data-i18n="report_reason_job">Job not as described</option>
+                            <option value="Payment issue" data-i18n="report_reason_payment">Payment issue</option>
+                            <option value="Other" data-i18n="report_reason_other">Other</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Details *</label>
-                        <textarea id="reportDetails" required rows="4" placeholder="Please describe the issue in detail..."></textarea>
+                        <label data-i18n="report_details_label">Details *</label>
+                        <textarea id="reportDetails" required rows="4" data-i18n-placeholder="report_details_placeholder" placeholder="Please describe the issue in detail..."></textarea>
                     </div>
-                    <button type="submit" class="btn-primary full">Submit Report</button>
+                    <button type="submit" class="btn-primary full" data-i18n="report_submit">Submit Report</button>
                 </form>
 
                 <p id="reportMessage" class="message"></p>
@@ -76,6 +76,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             await checkAuth();
+            if (typeof applyLanguage === 'function') applyLanguage();
 
             const params = new URLSearchParams(window.location.search);
             reportTarget.type = params.get('type') || 'worker';
@@ -84,8 +85,8 @@
 
             document.getElementById('targetName').textContent = reportTarget.name;
             document.getElementById('targetType').textContent = reportTarget.type === 'worker'
-                ? 'Reporting a worker profile'
-                : 'Reporting a job posting';
+                ? (typeof t === 'function' ? t('report_target_worker') : 'Reporting a worker profile')
+                : (typeof t === 'function' ? t('report_target_job') : 'Reporting a job posting');
         });
 
         async function handleReport(e) {
@@ -116,11 +117,11 @@
             const { error } = await supabaseClient.from('disputes').insert([reportData]);
 
             if (error) {
-                showReportMessage('Error submitting report: ' + error.message, 'error');
+                showReportMessage((typeof t === 'function' ? t('report_error') : 'Error submitting report: ') + error.message, 'error');
                 return;
             }
 
-            showReportMessage('Report submitted successfully. Our team will review it shortly.', 'success');
+            showReportMessage(typeof t === 'function' ? t('report_success') : 'Report submitted successfully. Our team will review it shortly.', 'success');
             document.getElementById('reportForm').reset();
         }
 
