@@ -14,7 +14,6 @@
     <meta name="twitter:title" content="Worker Profile - Handy Man Cameroon">
     <meta name="twitter:description" content="View worker profile, portfolio, ratings and contact details on Handy Man Cameroon.">
 
-    <!-- Favicon + Icons + Web App Manifest (SEO + mobile) -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/favicon.svg">
@@ -37,48 +36,17 @@
         .reviewer-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
         .reviewer-link { color: var(--primary); font-weight: 600; text-decoration: none; }
         .reviewer-link:hover { text-decoration: underline; }
-
-        /* Register-to-view gate (guests only) */
         .register-gate {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-            text-align: center;
+            background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; margin-bottom: 20px; text-align: center;
         }
-        .register-gate h3 {
-            margin: 0 0 10px;
-            color: var(--primary);
-            font-size: 1.15rem;
-        }
-        .register-gate p {
-            margin: 0 0 14px;
-            color: var(--text);
-            font-size: 0.95rem;
-            line-height: 1.5;
-        }
-        .register-gate .gate-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        .register-gate .gate-actions a {
-            min-width: 140px;
-            text-align: center;
-        }
+        .register-gate h3 { margin: 0 0 10px; color: var(--primary); font-size: 1.15rem; }
+        .register-gate p { margin: 0 0 14px; color: var(--text); font-size: 0.95rem; line-height: 1.5; }
+        .register-gate .gate-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .register-gate .gate-actions a { min-width: 140px; text-align: center; }
         .contact-locked {
-            background: #f8fafc;
-            border: 1px dashed var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
+            background: #f8fafc; border: 1px dashed var(--border); border-radius: 12px; padding: 20px; text-align: center;
         }
-        .contact-locked p {
-            margin: 0 0 12px;
-            color: var(--text-light);
-        }
+        .contact-locked p { margin: 0 0 12px; color: var(--text-light); }
     </style>
 </head>
 <body>
@@ -154,14 +122,12 @@
                     return;
                 }
 
-                // Get reviews
                 const { data: reviews } = await supabaseClient
                     .from('reviews')
                     .select('*')
                     .eq('worker_id', id)
                     .order('created_at', { ascending: false });
 
-                // Get reviewer profiles
                 let reviewerMap = {};
                 if (reviews && reviews.length > 0) {
                     const reviewerIds = reviews.map(r => r.reviewer_id).filter(Boolean);
@@ -210,7 +176,6 @@
                     `;
                 }
 
-                // Calculate real rating from reviews
                 let displayRating = worker.rating || 0;
                 let displayCount = worker.review_count || 0;
                 if (reviews && reviews.length > 0) {
@@ -219,7 +184,6 @@
                     displayCount = reviews.length;
                 }
 
-                // Build reviews HTML (public summary OK; only rating/comment actions are gated)
                 let reviewsHtml = '';
                 if (reviews && reviews.length > 0) {
                     reviewsHtml = reviews.map(r => {
@@ -249,7 +213,6 @@
                     reviewsHtml = '<p>' + t('no_reviews_yet') + '</p>';
                 }
 
-                // Rating form: only registered users (and not rating themselves)
                 let rateFormHtml = '';
                 if (isLoggedIn && currentUser.id !== id) {
                     rateFormHtml = `
@@ -274,15 +237,14 @@
                     rateFormHtml = `
                         <div class="rate-form contact-locked">
                             <p><strong>🔒 ${t('login_to_rate')}</strong></p>
-                            <p style="margin-bottom:12px;">Only registered users can leave ratings and comments.</p>
+                            <p style="margin-bottom:12px;">${t('registered_only_short')}</p>
                             <div class="gate-actions" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-                                <a href="login.html" class="btn-primary">Register / Login</a>
+                                <a href="login.html" class="btn-primary">${t('register_login')}</a>
                             </div>
                         </div>
                     `;
                 }
 
-                // Contact section: hidden for guests
                 let contactSectionHtml = '';
                 if (isLoggedIn) {
                     contactSectionHtml = `
@@ -301,45 +263,37 @@
                         <div class="profile-section">
                             <h3>${t('contact')}</h3>
                             <div class="contact-locked">
-                                <p><strong>🔒 Contact details are only available to registered users.</strong></p>
-                                <p>Create a free account to call or WhatsApp this worker and to leave ratings.</p>
+                                <p><strong>🔒 ${t('contact_locked_title')}</strong></p>
+                                <p>${t('contact_locked_worker')}</p>
                                 <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
-                                    <a href="login.html" class="btn-primary">Register / Login free</a>
+                                    <a href="login.html" class="btn-primary">${t('register_login_free')}</a>
                                 </div>
                             </div>
                         </div>
                     `;
                 }
 
-                // Banner for guests at top of profile
                 let registerGateHtml = '';
                 if (!isLoggedIn) {
                     registerGateHtml = `
                         <div class="register-gate">
-                            <h3>🔒 Full profile is for registered users</h3>
-                            <p>
-                                You can see this worker’s name, category, location and summary.
-                                To view contact details (phone / WhatsApp) and to rate or comment,
-                                please register or log in — it’s free.
-                            </p>
+                            <h3>🔒 ${t('gate_worker_title')}</h3>
+                            <p>${t('gate_worker_text')}</p>
                             <div class="gate-actions">
-                                <a href="login.html" class="btn-primary">Register / Login</a>
-                                <a href="workers.html" class="btn-secondary">Back to workers</a>
+                                <a href="login.html" class="btn-primary">${t('register_login')}</a>
+                                <a href="workers.html" class="btn-secondary">${t('back_to_workers')}</a>
                             </div>
                         </div>
                     `;
                 }
 
-                const safeName = (p.full_name || 'Unknown').replace(/'/g, "\\'");
                 const catDisplay = getCategoryDisplayName(worker.category || 'Others');
                 const badgeText = worker.verified ? ('✓ ' + t('verified')) : t('new_badge');
 
-                // Translate availability value
                 let availabilityText = worker.availability || 'Available';
-                if (availabilityText === 'Available') availabilityText = t('availability') === 'Disponibilité' ? 'Disponible' : 'Available';
-                if (availabilityText === 'Busy') availabilityText = t('availability') === 'Disponibilité' ? 'Occupé' : 'Busy';
+                if (availabilityText === 'Available') availabilityText = t('available') || 'Available';
+                if (availabilityText === 'Busy') availabilityText = t('busy') || 'Busy';
 
-                // SEO: give every profile its own title, description and canonical address
                 (function () {
                     var seoTitle = (p.full_name || 'Worker') + ' - ' + catDisplay + ' in ' + (p.location || 'Cameroon') + ' | Handy Man Cameroon';
                     var seoDesc = (p.full_name || 'Worker') + ', ' + catDisplay + ' in ' + (p.location || 'Cameroon') + '. ' +
@@ -383,14 +337,11 @@
                         </div>
 
                         ${contactSectionHtml}
-
                         ${portfolioHtml}
 
                         <div class="profile-section">
                             <h3>⭐ ${t('reviews_title')} (${displayCount})</h3>
-                            <div id="reviewsList">
-                                ${reviewsHtml}
-                            </div>
+                            <div id="reviewsList">${reviewsHtml}</div>
                             ${rateFormHtml}
                         </div>
                     </div>
@@ -414,7 +365,7 @@
             const msg = document.getElementById('rateMessage');
 
             if (!rating || rating < 1 || rating > 5) {
-                alert('Please select a valid rating.');
+                alert(t('select_valid_rating') || 'Please select a valid rating.');
                 return;
             }
 
@@ -440,7 +391,6 @@
                     }
                 }
 
-                // Recalculate average rating
                 const { data: allReviews } = await supabaseClient
                     .from('reviews')
                     .select('rating')
@@ -458,7 +408,6 @@
                 msg.textContent = t('rating_submitted');
                 msg.className = 'message success';
                 msg.style.display = 'block';
-
                 setTimeout(() => loadWorkerProfile(), 1000);
 
             } catch (err) {
