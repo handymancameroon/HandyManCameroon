@@ -141,55 +141,6 @@
             flex-wrap: wrap;
             margin-top: 8px;
         }
-
-        /* ========== WORKER OF THE DAY (admin) ========== */
-        .wod-admin-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px;
-            margin-top: 12px;
-        }
-        .wod-day-card {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 16px;
-        }
-        .wod-day-card h3 {
-            margin: 0 0 10px;
-            font-size: 1.05rem;
-        }
-        .wod-day-card .wod-current {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 12px;
-            min-height: 48px;
-        }
-        .wod-day-card .wod-current img {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #2563eb;
-        }
-        .wod-day-card select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            margin-bottom: 10px;
-            font-size: 0.95rem;
-        }
-        .wod-day-card .wod-save-status {
-            font-size: 0.85rem;
-            margin-top: 8px;
-            min-height: 1.2em;
-        }
-        .wod-day-card.today-highlight {
-            border-color: #f59e0b;
-            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
-        }
     </style>
 </head>
 <body>
@@ -222,7 +173,6 @@
                 <a href="#section-bugs">Bug Report</a>
                 <a href="#section-workers">Workers</a>
                 <a href="#section-jobs">Job Posts</a>
-                <a href="#section-wod">Worker of the Day</a>
             </nav>
 
             <div class="admin-section" id="section-stats">
@@ -338,21 +288,6 @@
                 <div id="allJobsList"><p class="loading">Loading jobs...</p></div>
                 <div class="admin-back-top"><a href="#adminTop">↑ Back to top</a></div>
             </div>
-
-            <!-- ========== WORKER OF THE DAY (NEW) ========== -->
-            <div class="admin-section" id="section-wod">
-                <h2>⭐ Worker of the Day</h2>
-                <p style="color:var(--text-light);margin-bottom:12px;">
-                    Choose which worker appears on the homepage for each day of the week.
-                    <strong>0 = Sunday … 6 = Saturday</strong> (matches the live site).
-                    Today’s day is highlighted. Leave “— None —” to hide the card that day.
-                </p>
-                <div id="wodAdminGrid" class="wod-admin-grid">
-                    <p class="loading">Loading Worker of the Day settings...</p>
-                </div>
-                <p id="wodAdminMessage" class="message" style="margin-top:12px;"></p>
-                <div class="admin-back-top"><a href="#adminTop">↑ Back to top</a></div>
-            </div>
         </div>
     </main>
 
@@ -390,7 +325,6 @@
         loadAllWorkers();
         loadAllJobs();
         loadContactMails();
-        loadWorkerOfDayAdmin();
 
         var modal = document.getElementById('userModal');
         if (modal) {
@@ -473,158 +407,6 @@
             console.error('Stats error:', err);
         }
     }
-
-    /* ========== WORKER OF THE DAY ADMIN ========== */
-    var WOD_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    var wodWorkersCache = [];
-
-    async function loadWorkerOfDayAdmin() {
-        var grid = document.getElementById('wodAdminGrid');
-        if (!grid || !supabaseClient) {
-            if (grid) grid.innerHTML = '<p class="empty-dashboard">Cannot connect.</p>';
-            return;
-        }
-
-        grid.innerHTML = '<p class="loading">Loading workers and assignments...</p>';
-
-        try {
-            // Active workers for the dropdown
-            var workersRes = await supabaseClient
-                .from('profiles')
-                .select('id, full_name, avatar_url, location')
-                .eq('is_worker', true)
-                .eq('is_deleted', false)
-                .order('full_name', { ascending: true })
-                .limit(500);
-
-            wodWorkersCache = workersRes.data || [];
-
-            // Current assignments
-            var assignRes = await supabaseClient
-                .from('worker_of_the_day')
-                .select('day_of_week, worker_id');
-
-            var assignMap = {};
-            (assignRes.data || []).forEach(function (row) {
-                assignMap[row.day_of_week] = row.worker_id;
-            });
-
-            var today = new Date().getDay();
-            var html = '';
-
-            for (var d = 0; d < 7; d++) {
-                var currentId = assignMap[d] || '';
-                var currentWorker = null;
-                for (var i = 0; i < wodWorkersCache.length; i++) {
-                    if (wodWorkersCache[i].id === currentId) {
-                        currentWorker = wodWorkersCache[i];
-                        break;
-                    }
-                }
-
-                var currentHtml = '';
-                if (currentWorker) {
-                    var av = currentWorker.avatar_url ||
-                        ('https://ui-avatars.com/api/?name=' + encodeURIComponent(currentWorker.full_name || 'W') + '&background=2563eb&color=fff&size=96');
-                    currentHtml =
-                        '<img src="' + av + '" alt="" onerror="this.src=\'https://ui-avatars.com/api/?name=W&background=2563eb&color=fff&size=96\'">' +
-                        '<div><strong>' + escapeHtml(currentWorker.full_name || 'Worker') + '</strong><br>' +
-                        '<span style="font-size:0.85rem;color:var(--text-light);">' + escapeHtml(currentWorker.location || '') + '</span></div>';
-                } else {
-                    currentHtml = '<span style="color:var(--text-light);">No worker assigned</span>';
-                }
-
-                var options = '<option value="">— None —</option>';
-                wodWorkersCache.forEach(function (w) {
-                    var sel = (w.id === currentId) ? ' selected' : '';
-                    options += '<option value="' + w.id + '"' + sel + '>' + escapeHtml(w.full_name || 'Worker') +
-                        (w.location ? ' (' + escapeHtml(w.location) + ')' : '') + '</option>';
-                });
-
-                html +=
-                    '<div class="wod-day-card' + (d === today ? ' today-highlight' : '') + '" id="wodCard' + d + '">' +
-                    '<h3>' + WOD_DAY_NAMES[d] + (d === today ? ' · Today' : '') + '</h3>' +
-                    '<div class="wod-current" id="wodCurrent' + d + '">' + currentHtml + '</div>' +
-                    '<select id="wodSelect' + d + '">' + options + '</select>' +
-                    '<button type="button" class="btn-primary full" onclick="saveWorkerOfDay(' + d + ')">Save</button>' +
-                    '<div class="wod-save-status" id="wodStatus' + d + '"></div>' +
-                    '</div>';
-            }
-
-            grid.innerHTML = html;
-        } catch (err) {
-            console.error(err);
-            grid.innerHTML = '<p class="empty-dashboard">Error loading Worker of the Day. Make sure the table exists.</p>';
-        }
-    }
-
-    async function saveWorkerOfDay(day) {
-        if (!supabaseClient) return;
-        day = parseInt(day, 10);
-        if (isNaN(day) || day < 0 || day > 6) return;
-
-        var select = document.getElementById('wodSelect' + day);
-        var status = document.getElementById('wodStatus' + day);
-        if (!select) return;
-
-        var workerId = select.value || null;
-        if (status) status.textContent = 'Saving...';
-
-        try {
-            var { error } = await supabaseClient
-                .from('worker_of_the_day')
-                .upsert(
-                    [{ day_of_week: day, worker_id: workerId, updated_at: new Date().toISOString() }],
-                    { onConflict: 'day_of_week' }
-                );
-
-            if (error) {
-                if (status) status.innerHTML = '<span style="color:#ef4444;">Error: ' + escapeHtml(error.message) + '</span>';
-                return;
-            }
-
-            if (status) status.innerHTML = '<span style="color:#22c55e;">Saved!</span>';
-
-            // Refresh current display for this day
-            var currentBox = document.getElementById('wodCurrent' + day);
-            if (currentBox) {
-                if (!workerId) {
-                    currentBox.innerHTML = '<span style="color:var(--text-light);">No worker assigned</span>';
-                } else {
-                    var w = null;
-                    for (var i = 0; i < wodWorkersCache.length; i++) {
-                        if (wodWorkersCache[i].id === workerId) { w = wodWorkersCache[i]; break; }
-                    }
-                    if (w) {
-                        var av = w.avatar_url ||
-                            ('https://ui-avatars.com/api/?name=' + encodeURIComponent(w.full_name || 'W') + '&background=2563eb&color=fff&size=96');
-                        currentBox.innerHTML =
-                            '<img src="' + av + '" alt="" onerror="this.src=\'https://ui-avatars.com/api/?name=W&background=2563eb&color=fff&size=96\'">' +
-                            '<div><strong>' + escapeHtml(w.full_name || 'Worker') + '</strong><br>' +
-                            '<span style="font-size:0.85rem;color:var(--text-light);">' + escapeHtml(w.location || '') + '</span></div>';
-                    }
-                }
-            }
-
-            setTimeout(function () {
-                if (status) status.textContent = '';
-            }, 2500);
-        } catch (err) {
-            console.error(err);
-            if (status) status.innerHTML = '<span style="color:#ef4444;">Something went wrong.</span>';
-        }
-    }
-    window.loadWorkerOfDayAdmin = loadWorkerOfDayAdmin;
-    window.saveWorkerOfDay = saveWorkerOfDay;
-
-    /* ===== KEEP ALL YOUR EXISTING FUNCTIONS BELOW THIS LINE ===== */
-    /* The rest of your original admin.js functions (loadAllUsers, viewUserDetail,
-       loadAllWorkers, loadAllJobs, loadDisputes, loadContactMails, sendBroadcast,
-       submitBugReport, delete/restore, bulk verify, etc.) stay exactly as they were.
-       Because the full original file is long, paste your existing functions from the
-       current admin.html here if your editor does not already contain them.
-       The block above is only the NEW Worker of the Day code + the DOMContentLoaded
-       call to loadWorkerOfDayAdmin(). */
 
     async function loadAllUsers() {
         if (!supabaseClient) {
@@ -744,30 +526,736 @@
         return html;
     }
 
-    /* NOTE:
-       Your original admin.html continues with viewUserDetail, loadAllWorkers,
-       loadAllJobs, loadDisputes, loadContactMails, sendBroadcast, submitBugReport,
-       deleteUser, restoreUser, permanentDeleteUser, bulkSetVerified, etc.
+    async function viewUserDetail(userId) {
+        if (!supabaseClient || !userId) return;
+        var modal = document.getElementById('userModal');
+        var body = document.getElementById('userModalBody');
+        if (!modal || !body) return;
 
-       Because of message length limits, the FULL original body of those functions
-       is already on your repo. When you replace the file:
+        body.innerHTML = '<p class="loading">Loading account details...</p>';
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
 
-       1. Use the HTML + styles + nav + section-wod + loadWorkerOfDayAdmin/saveWorkerOfDay above.
-       2. Keep every function that already exists in your current admin.html after the point
-          where viewUserDetail begins — do not delete them.
+        try {
+            var profileRes = await supabaseClient.from('profiles').select('*').eq('id', userId).single();
+            var profile = profileRes.data;
+            if (profileRes.error || !profile) {
+                body.innerHTML = '<p class="empty-dashboard">Could not load user.</p>';
+                return;
+            }
 
-       Practical safe method for you (non-tech):
-       - Open current admin.html on GitHub / locally.
-       - Add the nav link: <a href="#section-wod">Worker of the Day</a>
-       - Paste the whole <div class="admin-section" id="section-wod">...</div> before the closing of the container.
-       - Paste the WOD CSS into the <style> block.
-       - Paste loadWorkerOfDayAdmin + saveWorkerOfDay into the script.
-       - Add loadWorkerOfDayAdmin(); inside DOMContentLoaded after the other load* calls.
+            var type = profile.is_admin ? 'Admin' : (profile.is_worker ? 'Worker' : 'Client');
+            var phone = profile.phone || '';
+            var created = profile.created_at ? new Date(profile.created_at).toLocaleString('en-GB') : '—';
+            var deleted = profile.is_deleted ? (profile.deleted_at ? new Date(profile.deleted_at).toLocaleString('en-GB') : 'Yes') : 'No';
+            var safeName = (profile.full_name || 'User').replace(/'/g, "\\'");
+            var avatarUrl = profile.avatar_url || 'https://via.placeholder.com/96?text=No+Photo';
 
-       If you prefer one single downloadable full file with every original function
-       still inside, reply “give me the absolute full admin.html with every original
-       function included” and I will deliver it in the next message in parts if needed.
-    */
+            var workerHtml = '';
+            var verifiedToggleHtml = '';
+            var categoryEditHtml = '';
+            var currentCategory = '';
+
+            if (profile.is_worker) {
+                var wRes = await supabaseClient.from('worker_details').select('*').eq('id', userId).maybeSingle();
+                var w = wRes.data;
+                if (w) {
+                    var isVerified = !!w.verified;
+                    currentCategory = w.category || '';
+                    workerHtml = '<hr style="margin:16px 0;"><h4>Worker Details</h4>' +
+                        '<p><strong>Order:</strong> ' + (w.sort_order != null ? w.sort_order : 1000) + '</p>' +
+                        '<p><strong>Rating:</strong> ' + (w.rating || 0) + '/5 (' + (w.review_count || 0) + ' reviews)</p>' +
+                        '<p><strong>Experience:</strong> ' + (w.experience_years || 0) + ' years</p>' +
+                        '<p><strong>Availability:</strong> ' + escapeHtml(w.availability || '—') + '</p>' +
+                        '<p><strong>Verified badge:</strong> <span class="verified-pill ' + (isVerified ? '' : 'off') + '">' +
+                        (isVerified ? '✓ Verified' : 'Not verified') + '</span></p>' +
+                        '<p><strong>Description:</strong> ' + escapeHtml(w.description || '—') + '</p>';
+
+                    verifiedToggleHtml =
+                        '<button type="button" class="btn-primary" style="margin-top:8px;" onclick="toggleVerified(\'' + userId + '\', ' + (!isVerified) + ')">' +
+                        (isVerified ? 'Remove Verified Badge' : 'Activate Verified Badge') + '</button> ';
+
+                    categoryEditHtml =
+                        '<div class="admin-edit-field">' +
+                        '<label for="adminEditCategory">Service Category (editable)</label>' +
+                        '<select id="adminEditCategory">' + getCategoryOptionsHtml(currentCategory) + '</select>' +
+                        '<div class="admin-edit-actions">' +
+                        '<button type="button" class="btn-primary" onclick="adminSaveCategory(\'' + userId + '\')">Save Category</button>' +
+                        '</div>' +
+                        '<p id="="message" style="margin-top:6px;"></p>' +
+                        '</div>';
+                } else {
+                    categoryEditHtml =
+                        '<div class="admin-edit-field">' +
+                        '<label for="adminEditCategory">Service Category (editable)</label>' +
+                        '<select id="adminEditCategory">' + getCategoryOptionsHtml('') + '</select>' +
+                        '<div class="admin-edit-actions">' +
+                        '<button type="button" class="btn-primary" onclick="adminSaveCategory(\'' + userId + '\')">Save Category</button>' +
+                        '</div>' +
+                        '<p id="adminCategoryStatus" class="message" style="margin-top:6px;"></p>' +
+                        '</div>';
+                }
+            }
+
+            var jobsRes = await supabaseClient
+                .from('job_posts')
+                .select('id, title, category, status, created_at, location')
+                .eq('client_id', userId)
+                .order('created_at', { ascending: false })
+                .limit(20);
+
+            var jobs = jobsRes.data || [];
+            var jobsHtml = '';
+            if (jobs.length) {
+                jobsHtml = '<hr style="margin:16px 0;"><h4>Posted Jobs (' + jobs.length + ')</h4><ul style="padding-left:18px;margin:0;">';
+                jobs.forEach(function (j) {
+                    var d = j.created_at ? new Date(j.created_at).toLocaleString('en-GB') : '';
+                    jobsHtml += '<li style="margin-bottom:6px;"><a href="job.html?id=' + j.id + '" target="_blank">' + escapeHtml(j.title || 'Job') + '</a> — ' +
+                        escapeHtml(j.category || '') + ' • ' + escapeHtml(j.status || '') + ' • ' + d + '</li>';
+                });
+                jobsHtml += '</ul>';
+            } else {
+                jobsHtml = '<hr style="margin:16px 0;"><p>No job posts by this user.</p>';
+            }
+
+            var contactBtns = phone
+                ? '<a class="btn-call" href="' + callLink(phone) + '">Call</a> ' +
+                  '<a class="btn-whatsapp" href="' + whatsappLink(phone) + '" target="_blank">WhatsApp</a> '
+                : '';
+
+            var actionBtn = profile.is_deleted
+                ? '<button type="button" class="btn-primary" onclick="restoreUser(\'' + profile.id + '\',\'' + safeName + '\'); closeUserModal();">Restore Account</button> ' +
+                  '<button type="button" class="btn-permanent-delete" onclick="permanentDeleteUser(\'' + profile.id + '\',\'' + safeName + '\'); closeUserModal();">Permanent Delete</button>'
+                : '<button type="button" class="btn-close-job" onclick="deleteUser(\'' + profile.id + '\',\'' + safeName + '\'); closeUserModal();">Delete Account</button> ' +
+                  '<button type="button" class="btn-permanent-delete" onclick="permanentDeleteUser(\'' + profile.id + '\',\'' + safeName + '\'); closeUserModal();">Permanent Delete</button>';
+
+            var avatarBlock =
+                '<div class="admin-avatar-box">' +
+                '<img id="adminAvatarPreview" src="' + avatarUrl + '" onerror="this.src=\'https://via.placeholder.com/96?text=No+Photo\'" alt="">' +
+                '<div><input type="file" id="adminAvatarInput" accept="image/*"></div>' +
+                '<button type="button" class="btn-primary" style="margin-top:8px;" onclick="adminChangeAvatar(\'' + profile.id + '\')">Upload / Change Profile Photo</button>' +
+                '<p id="adminAvatarStatus" class="message" style="margin-top:8px;"></p>' +
+                '</div>';
+
+            var nameEditHtml =
+                '<div class="admin-edit-field">' +
+                '<label for="adminEditName">Full Name (editable)</label>' +
+                '<input type="text" id="adminEditName" value="' + escapeHtml(profile.full_name || '') + '" placeholder="Full name">' +
+                '<div class="admin-edit-actions">' +
+                '<button type="button" class="btn-primary" onclick="adminSaveName(\'' + profile.id + '\')">Save Name</button>' +
+                '</div>' +
+                '<p id="adminNameStatus" class="message" style="margin-top:6px;"></p>' +
+                '</div>';
+
+            body.innerHTML =
+                '<h3>👤 Account Details</h3>' +
+                '<p style="font-size:0.8rem;color:var(--text-light);">ID: ' + profile.id + '</p>' +
+                avatarBlock +
+                nameEditHtml +
+                '<p><strong>Type:</strong> ' + type + '</p>' +
+                '<p><strong>Phone:</strong> ' + (phone || '—') + '</p>' +
+                '<p><strong>Location:</strong> ' + escapeHtml(profile.location || '—') + '</p>' +
+                '<p><strong>Registered:</strong> ' + created + '</p>' +
+                '<p><strong>Deleted:</strong> ' + deleted + '</p>' +
+                (categoryEditHtml || '') +
+                workerHtml + jobsHtml +
+                '<div class="detail-actions" style="margin-top:16px;">' +
+                contactBtns +
+                verifiedToggleHtml +
+                '<button type="button" class="btn-small" onclick="sendSingleNotification(\'' + profile.id + '\',\'' + safeName + '\')">Send Notification</button> ' +
+                actionBtn +
+                '<button type="button" class="btn-secondary" onclick="closeUserModal()">Close</button>' +
+                '</div>';
+        } catch (err) {
+            console.error(err);
+            body.innerHTML = '<p class="empty-dashboard">Error loading details.</p>';
+        }
+    }
+
+    async function adminSaveName(userId) {
+        var input = document.getElementById('adminEditName');
+        var status = document.getElementById('adminNameStatus');
+        if (!input) return;
+        var newName = (input.value || '').trim();
+        if (!newName) {
+            if (status) { status.textContent = 'Name cannot be empty.'; status.className = 'message error'; }
+            return;
+        }
+        if (status) { status.textContent = 'Saving name...'; status.className = 'message'; }
+
+        var res = await supabaseClient.from('profiles')
+            .update({ full_name: newName })
+            .eq('id', userId)
+            .select('id, full_name');
+
+        if (res.error) {
+            if (status) { status.textContent = 'Error: ' + res.error.message; status.className = 'message error'; }
+            return;
+        }
+        if (!res.data || res.data.length === 0) {
+            if (status) { status.textContent = 'Update did not apply. Check admin UPDATE permission on profiles.'; status.className = 'message error'; }
+            return;
+        }
+
+        if (status) { status.textContent = 'Name updated successfully!'; status.className = 'message success'; }
+        loadAllUsers();
+        loadAllWorkers();
+    }
+
+    async function adminSaveCategory(userId) {
+        var select = document.getElementById('adminEditCategory');
+        var status = document.getElementById('adminCategoryStatus');
+        if (!select) return;
+        var newCat = (select.value || '').trim();
+        if (!newCat) {
+            if (status) { status.textContent = 'Please select a category.'; status.className = 'message error'; }
+            return;
+        }
+        if (status) { status.textContent = 'Saving category...'; status.className = 'message'; }
+
+        var res = await supabaseClient.from('worker_details')
+            .update({ category: newCat })
+            .eq('id', userId)
+            .select('id, category');
+
+        if (res.error) {
+            if (status) { status.textContent = 'Error: ' + res.error.message; status.className = 'message error'; }
+            return;
+        }
+        if (!res.data || res.data.length === 0) {
+            if (status) { status.textContent = 'Update did not apply. Check admin UPDATE permission on worker_details.'; status.className = 'message error'; }
+            return;
+        }
+
+        if (status) { status.textContent = 'Category updated successfully!'; status.className = 'message success'; }
+        loadAllUsers();
+        loadAllWorkers();
+    }
+
+    async function adminChangeAvatar(userId) {
+        var input = document.getElementById('adminAvatarInput');
+        var status = document.getElementById('adminAvatarStatus');
+        if (!input || !input.files || !input.files[0]) {
+            if (status) { status.textContent = 'Please select a photo first.'; status.className = 'message error'; }
+            return;
+        }
+        if (status) { status.textContent = 'Uploading...'; status.className = 'message'; }
+
+        var url = await uploadFile(input.files[0], 'profiles', userId);
+        if (!url) {
+            if (status) { status.textContent = 'Upload failed. Try again.'; status.className = 'message error'; }
+            return;
+        }
+
+        var res = await supabaseClient.from('profiles').update({ avatar_url: url }).eq('id', userId).select('id, avatar_url');
+        if (res.error || !res.data || res.data.length === 0) {
+            if (status) { status.textContent = 'Saved to storage but DB update failed: ' + (res.error ? res.error.message : 'no rows'); status.className = 'message error'; }
+            return;
+        }
+
+        var preview = document.getElementById('adminAvatarPreview');
+        if (preview) preview.src = url;
+        if (status) { status.textContent = 'Profile photo updated successfully!'; status.className = 'message success'; }
+        loadAllUsers();
+        loadAllWorkers();
+    }
+
+    async function toggleVerified(workerId, makeVerified) {
+        if (!confirm((makeVerified ? 'Activate' : 'Remove') + ' the Verified badge for this worker?')) return;
+        var res = await supabaseClient.from('worker_details')
+            .update({ verified: !!makeVerified })
+            .eq('id', workerId)
+            .select('id, verified');
+        if (res.error) { alert('Error: ' + res.error.message); return; }
+        if (!res.data || res.data.length === 0) { alert('Update did not apply. Check admin UPDATE permission on worker_details.'); return; }
+        alert(makeVerified ? 'Verified badge activated.' : 'Verified badge removed.');
+        closeUserModal();
+        loadAllWorkers();
+        loadAllUsers();
+    }
+
+    async function sendSingleNotification(userId, userName) {
+        var message = prompt('Write a message for ' + userName + ':');
+        if (!message || !message.trim()) return;
+        var res = await supabaseClient.from('notifications').insert([{
+            user_id: userId, title: 'Message from Admin', message: message.trim(), read: false
+        }]);
+        if (res.error) alert('Error: ' + res.error.message);
+        else alert('Notification sent to ' + userName);
+    }
+
+    async function deleteUser(userId, name) {
+        if (!confirm('Delete (deactivate) ' + name + '?\n\nThey will NOT be able to log in or appear on the site.')) return;
+        var res = await supabaseClient.from('profiles')
+            .update({ is_deleted: true, deleted_at: new Date().toISOString() })
+            .eq('id', userId).select('id, is_deleted');
+        if (res.error) { alert('Error deleting: ' + res.error.message); return; }
+        if (!res.data || res.data.length === 0) { alert('Delete did not apply. Check admin policies.'); return; }
+        await supabaseClient.from('worker_details').update({ availability: 'Deleted' }).eq('id', userId);
+        alert(name + ' has been deleted (deactivated).');
+        closeUserModal(); loadAllUsers(); loadAllWorkers(); loadStats();
+    }
+
+    async function restoreUser(userId, name) {
+        if (!confirm('Restore ' + name + '?')) return;
+        var res = await supabaseClient.from('profiles')
+            .update({ is_deleted: false, deleted_at: null })
+            .eq('id', userId).select('id, is_deleted');
+        if (res.error) { alert('Error restoring: ' + res.error.message); return; }
+        if (!res.data || res.data.length === 0) { alert('Restore did not apply.'); return; }
+        await supabaseClient.from('worker_details').update({ availability: 'Available' }).eq('id', userId);
+        alert(name + ' restored successfully!');
+        closeUserModal(); loadAllUsers(); loadAllWorkers(); loadStats();
+    }
+
+    async function permanentDeleteUser(userId, name) {
+        if (!confirm('⚠️ PERMANENTLY DELETE ' + name + '?\n\nThis CANNOT be undone.')) return;
+        if (!confirm('Final confirmation: permanently delete ' + name + '?')) return;
+        var steps = [];
+        try {
+            var n1 = await supabaseClient.from('notifications').delete().eq('user_id', userId);
+            steps.push('notifications: ' + (n1.error ? 'FAIL' : 'OK'));
+            var n2 = await supabaseClient.from('reviews').delete().eq('worker_id', userId);
+            steps.push('reviews: ' + (n2.error ? 'FAIL' : 'OK'));
+            var n3 = await supabaseClient.from('job_posts').delete().eq('client_id', userId);
+            steps.push('job_posts: ' + (n3.error ? 'FAIL' : 'OK'));
+            var n4 = await supabaseClient.from('worker_details').delete().eq('id', userId);
+            steps.push('worker_details: ' + (n4.error ? 'FAIL' : 'OK'));
+            var n5 = await supabaseClient.from('disputes').delete().eq('reporter_id', userId);
+            steps.push('disputes: ' + (n5.error ? 'FAIL' : 'OK'));
+            var res = await supabaseClient.from('profiles').delete().eq('id', userId).select('id');
+            if (res.error || !res.data || res.data.length === 0) {
+                alert('FAILED to delete profile.\n\n' + (res.error ? res.error.message : '0 rows') + '\n\n' + steps.join('\n'));
+                return;
+            }
+            steps.push('profiles: OK');
+            alert('SUCCESS!\n\n' + name + ' removed.\n\n' + steps.join('\n'));
+            closeUserModal(); loadAllUsers(); loadAllWorkers(); loadAllJobs(); loadStats();
+        } catch (err) {
+            alert('Unexpected error: ' + (err.message || err));
+        }
+    }
+
+    async function sendBroadcast() {
+        var audience = document.getElementById('broadcastAudience').value;
+        var message = document.getElementById('broadcastMessage').value.trim();
+        var status = document.getElementById('broadcastStatus');
+        if (!message) { status.textContent = 'Please type a message first.'; status.className = 'message error'; return; }
+        status.textContent = 'Sending...'; status.className = 'message';
+        var query = supabaseClient.from('profiles').select('id').eq('is_deleted', false);
+        if (audience === 'workers') query = query.eq('is_worker', true);
+        if (audience === 'clients') query = query.eq('is_worker', false);
+        var res = await query;
+        if (res.error || !res.data || res.data.length === 0) {
+            status.textContent = 'No users found for this group.'; status.className = 'message error'; return;
+        }
+        var rows = res.data.map(function (u) {
+            return { user_id: u.id, title: 'Message from Admin', message: message, read: false };
+        });
+        var insertRes = await supabaseClient.from('notifications').insert(rows);
+        if (insertRes.error) {
+            status.textContent = 'Error: ' + insertRes.error.message; status.className = 'message error';
+        } else {
+            status.textContent = 'Message sent to ' + res.data.length + ' user(s)!'; status.className = 'message success';
+            document.getElementById('broadcastMessage').value = '';
+        }
+    }
+
+    async function submitBugReport() {
+        var title = document.getElementById('bugTitle').value.trim();
+        var details = document.getElementById('bugDetails').value.trim();
+        var status = document.getElementById('bugStatus');
+        if (!title) { status.textContent = 'Please enter a title.'; status.className = 'message error'; return; }
+        var res = await supabaseClient.from('disputes').insert([{
+            reporter_id: currentUser ? currentUser.id : null,
+            reporter_name: 'Admin',
+            target_type: 'Bug',
+            target_id: 'internal',
+            target_name: title,
+            reason: 'Bug / Case',
+            details: details || title,
+            status: 'Open'
+        }]);
+        if (res.error) {
+            status.textContent = 'Error: ' + res.error.message; status.className = 'message error';
+        } else {
+            status.textContent = 'Bug / case report saved.'; status.className = 'message success';
+            document.getElementById('bugTitle').value = '';
+            document.getElementById('bugDetails').value = '';
+            loadDisputes(); loadStats();
+        }
+    }
+
+    async function loadDisputes() {
+        if (!supabaseClient) { setHtml('disputesList', '<p class="empty-dashboard">Cannot connect.</p>'); return; }
+        try {
+            var res = await supabaseClient.from('disputes').select('*').order('created_at', { ascending: false }).limit(100);
+            if (res.error) { setHtml('disputesList', '<p class="empty-dashboard">Error: ' + res.error.message + '</p>'); return; }
+            if (!res.data || res.data.length === 0) { setHtml('disputesList', '<p class="empty-dashboard">No disputes yet.</p>'); return; }
+
+            setHtml('disputesList', res.data.map(function (d) {
+                var date = d.created_at ? new Date(d.created_at).toLocaleString('en-GB') : '';
+                var statusClass = (d.status === 'Open') ? 'status-open' : 'status-closed';
+                var preview = (d.details || '').substring(0, 120);
+                if ((d.details || '').length > 120) preview += '...';
+                return '<div class="dispute-row" style="cursor:pointer;" onclick="openDisputeDetail(\'' + d.id + '\')">' +
+                    '<div class="dispute-info"><h4>' + escapeHtml(d.reason || 'Report') + '</h4>' +
+                    '<p><strong>Target:</strong> ' + escapeHtml(d.target_name || '') + ' (' + escapeHtml(d.target_type || '') + ')</p>' +
+                    '<p><strong>Reporter:</strong> ' + escapeHtml(d.reporter_name || 'Anonymous') + '</p>' +
+                    '<p style="font-size:0.85rem;">' + preview + '</p>' +
+                    '<p style="font-size:0.8rem;">' + date + ' • <span class="status-badge ' + statusClass + '">' + (d.status || '') + '</span></p></div>' +
+                    '<div><button type="button" class="btn-small" onclick="event.stopPropagation(); openDisputeDetail(\'' + d.id + '\')">Open</button></div></div>';
+            }).join(''));
+        } catch (err) {
+            setHtml('disputesList', '<p class="empty-dashboard">Error loading disputes.</p>');
+        }
+    }
+
+    async function openDisputeDetail(disputeId) {
+        var { data: d, error } = await supabaseClient.from('disputes').select('*').eq('id', disputeId).single();
+        if (error || !d) { alert('Could not load dispute.'); return; }
+        var date = new Date(d.created_at).toLocaleString('en-GB');
+        var reporterId = d.reporter_id || '';
+        var targetId = d.target_id || '';
+        var safeReporter = (d.reporter_name || 'Reporter').replace(/'/g, "\\'");
+        var safeTarget = (d.target_name || 'User').replace(/'/g, "\\'");
+        var msgReporterBtn = reporterId ? '<button type="button" class="btn-primary" onclick="messageUser(\'' + reporterId + '\',\'' + safeReporter + '\')">Message Reporter</button>' : '';
+        var msgTargetBtn = (targetId && d.target_type !== 'Bug' && d.target_type !== 'job') ? '<button type="button" class="btn-primary" onclick="messageUser(\'' + targetId + '\',\'' + safeTarget + '\')">Message Reported Person</button>' : '';
+        var resolveBtn = d.status === 'Open' ? '<button type="button" class="btn-small" onclick="resolveDispute(\'' + d.id + '\')">Mark Resolved</button>' : '';
+        var html = '<div class="dispute-detail-box"><h3>🚩 Dispute Detail</h3>' +
+            '<p><strong>Reason:</strong> ' + escapeHtml(d.reason || '') + '</p>' +
+            '<p><strong>Target:</strong> ' + escapeHtml(d.target_name || '') + ' (' + escapeHtml(d.target_type || '') + ')</p>' +
+            '<p><strong>Reporter:</strong> ' + escapeHtml(d.reporter_name || 'Anonymous') + '</p>' +
+            '<p><strong>Status:</strong> ' + (d.status || '') + '</p><p><strong>Date:</strong> ' + date + '</p>' +
+            '<p style="margin-top:12px;"><strong>Full details:</strong></p>' +
+            '<p style="background:#f8fafc;padding:12px;border-radius:8px;white-space:pre-wrap;">' + escapeHtml(d.details || 'No details') + '</p>' +
+            '<div class="detail-actions">' + msgReporterBtn + msgTargetBtn + resolveBtn +
+            '<button type="button" class="btn-secondary" onclick="loadDisputes()">← Back to list</button></div></div>';
+        setHtml('disputesList', html);
+    }
+
+    async function messageUser(userId, userName) {
+        if (!userId || userId === 'null') { alert('No user ID available.'); return; }
+        var message = prompt('Write a message for ' + userName + ':');
+        if (!message || !message.trim()) return;
+        var res = await supabaseClient.from('notifications').insert([{
+            user_id: userId, title: 'Message from Admin (Dispute)', message: message.trim(), read: false
+        }]);
+        if (res.error) alert('Error: ' + res.error.message);
+        else alert('Notification sent to ' + userName);
+    }
+
+    async function resolveDispute(disputeId) {
+        if (!confirm('Mark as resolved?')) return;
+        var res = await supabaseClient.from('disputes').update({ status: 'Resolved' }).eq('id', disputeId);
+        if (res.error) alert('Error: ' + res.error.message);
+        else { alert('Resolved.'); loadDisputes(); loadStats(); }
+    }
+
+    async function loadAllWorkers() {
+        if (!supabaseClient) { setHtml('allWorkersList', '<p class="empty-dashboard">Cannot connect.</p>'); return; }
+        try {
+            var res = await supabaseClient
+                .from('worker_details')
+                .select('*, profiles(full_name, phone, location, is_deleted, avatar_url)')
+                .order('sort_order', { ascending: true })
+                .order('created_at', { ascending: false });
+            if (res.error || !res.data || res.data.length === 0) {
+                setHtml('allWorkersList', '<p class="empty-dashboard">No workers yet.</p>'); return;
+            }
+            setHtml('allWorkersList', res.data.map(function (w) {
+                var p = w.profiles || {};
+                var safeName = (p.full_name || 'worker').replace(/'/g, "\\'");
+                var isDeleted = p.is_deleted === true || w.availability === 'Deleted';
+                var orderVal = (w.sort_order != null) ? w.sort_order : 1000;
+                var isVerified = !!w.verified;
+                var avatar = p.avatar_url
+                    ? '<img src="' + p.avatar_url + '" style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:8px;vertical-align:middle;" onerror="this.style.display=\'none\'">'
+                    : '';
+
+                return '<div class="dispute-row ' + (isDeleted ? 'deleted-user' : '') + '">' +
+                    '<div class="dispute-info" style="display:flex;align-items:center;flex:1;min-width:0;">' +
+                    '<input type="checkbox" class="worker-check" value="' + w.id + '" style="margin-right:10px;">' +
+                    avatar +
+                    '<div><h4>' + escapeHtml(p.full_name || 'Unknown') +
+                    (isDeleted ? ' <span style="color:#ef4444;">(Deleted)</span>' : '') +
+                    (isVerified ? ' <span class="verified-pill">✓ Verified</span>' : ' <span class="verified-pill off">Not verified</span>') +
+                    '</h4><p>' + escapeHtml(w.category || '') + ' • ' + (p.phone || 'No phone') + ' • ' + escapeHtml(p.location || 'Cameroon') +
+                    '</p></div></div>' +
+                    '<div class="user-actions">' +
+                    '<div class="sort-box"><label>Order</label>' +
+                    '<input type="number" id="wOrder_' + w.id + '" value="' + orderVal + '" min="1" step="1">' +
+                    '<button type="button" class="btn-small" onclick="saveWorkerOrder(\'' + w.id + '\')">Save order</button></div> ' +
+                    '<button type="button" class="btn-small" onclick="toggleVerified(\'' + w.id + '\', ' + (!isVerified) + ')">' +
+                    (isVerified ? 'Unverify' : 'Verify') + '</button> ' +
+                    '<button type="button" class="btn-small" onclick="viewUserDetail(\'' + w.id + '\')">View / Edit</button> ' +
+                    (isDeleted
+                        ? '<button type="button" class="btn-primary" onclick="restoreUser(\'' + w.id + '\',\'' + safeName + '\')">Restore</button>' +
+                          '<button type="button" class="btn-permanent-delete" onclick="permanentDeleteUser(\'' + w.id + '\',\'' + safeName + '\')">Permanent Delete</button>'
+                        : '<button type="button" class="btn-close-job" onclick="deleteUser(\'' + w.id + '\',\'' + safeName + '\')">Delete</button>' +
+                          '<button type="button" class="btn-permanent-delete" onclick="permanentDeleteUser(\'' + w.id + '\',\'' + safeName + '\')">Permanent Delete</button>') +
+                    '</div></div>';
+            }).join(''));
+        } catch (err) {
+            setHtml('allWorkersList', '<p class="empty-dashboard">Error loading workers.</p>');
+        }
+    }
+
+    function toggleSelectAllWorkers(checked) {
+        document.querySelectorAll('.worker-check').forEach(function (cb) { cb.checked = checked; });
+    }
+
+    async function bulkSetVerified(makeVerified) {
+        var ids = [];
+        document.querySelectorAll('.worker-check:checked').forEach(function (cb) { ids.push(cb.value); });
+        if (ids.length === 0) {
+            alert('Select at least one worker first.');
+            return;
+        }
+        if (!confirm((makeVerified ? 'Verify' : 'Unverify') + ' ' + ids.length + ' worker(s)?')) return;
+
+        var status = document.getElementById('bulkStatus');
+        if (status) status.textContent = 'Working...';
+
+        var ok = 0, fail = 0;
+        for (var i = 0; i < ids.length; i++) {
+            var res = await supabaseClient.from('worker_details')
+                .update({ verified: !!makeVerified })
+                .eq('id', ids[i])
+                .select('id');
+            if (res.error || !res.data || res.data.length === 0) fail++;
+            else ok++;
+        }
+        if (status) status.textContent = ok + ' updated' + (fail ? (', ' + fail + ' failed') : '');
+        alert('Done: ' + ok + ' succeeded' + (fail ? (', ' + fail + ' failed') : '') + '.');
+        loadAllWorkers();
+    }
+
+    async function saveWorkerOrder(workerId) {
+        var input = document.getElementById('wOrder_' + workerId);
+        if (!input) return;
+        var val = parseInt(input.value, 10);
+        if (isNaN(val) || val < 1) { alert('Enter a whole number 1 or higher.'); return; }
+        var res = await supabaseClient.from('worker_details').update({ sort_order: val }).eq('id', workerId).select('id, sort_order');
+        if (res.error) { alert('Error: ' + res.error.message); return; }
+        if (!res.data || res.data.length === 0) { alert('Order did not save. Check admin UPDATE permission on worker_details.'); return; }
+        alert('Worker order saved: ' + val);
+        loadAllWorkers();
+    }
+
+    async function loadAllJobs() {
+        if (!supabaseClient) { setHtml('allJobsList', '<p class="empty-dashboard">Cannot connect.</p>'); return; }
+        try {
+            var filterEl = document.getElementById('jobFilter');
+            var searchEl = document.getElementById('jobSearch');
+            var filter = filterEl ? filterEl.value : 'all';
+            var search = searchEl ? searchEl.value.toLowerCase().trim() : '';
+
+            var query = supabaseClient
+                .from('job_posts')
+                .select('*, profiles(full_name)')
+                .order('sort_order', { ascending: true })
+                .order('created_at', { ascending: false })
+                .limit(300);
+
+            if (filter === 'Open') query = query.eq('status', 'Open');
+            if (filter === 'Taken') query = query.in('status', ['Taken', 'Closed']);
+            if (filter === 'Deactivated') query = query.eq('status', 'Deactivated');
+
+            var res = await query;
+            if (res.error) { setHtml('allJobsList', '<p class="empty-dashboard">Error: ' + res.error.message + '</p>'); return; }
+            if (!res.data || res.data.length === 0) { setHtml('allJobsList', '<p class="empty-dashboard">No jobs yet.</p>'); return; }
+
+            var list = res.data;
+            if (search) {
+                list = list.filter(function (job) {
+                    var t = (job.title || '').toLowerCase();
+                    var c = (job.category || '').toLowerCase();
+                    var l = (job.location || '').toLowerCase();
+                    var p = (job.profiles && job.profiles.full_name) ? job.profiles.full_name.toLowerCase() : '';
+                    return t.indexOf(search) !== -1 || c.indexOf(search) !== -1 || l.indexOf(search) !== -1 || p.indexOf(search) !== -1;
+                });
+            }
+            if (list.length === 0) { setHtml('allJobsList', '<p class="empty-dashboard">No jobs match this filter/search.</p>'); return; }
+
+            setHtml('allJobsList', list.map(function (job) {
+                var date = new Date(job.created_at).toLocaleDateString('en-GB');
+                var poster = (job.profiles && job.profiles.full_name) || 'Unknown';
+                var safeTitle = (job.title || 'Job').replace(/'/g, "\\'");
+                var isDeactivated = (job.status === 'Deactivated');
+                var orderVal = (job.sort_order != null) ? job.sort_order : 1000;
+                var actions = isDeactivated
+                    ? '<button type="button" class="btn-primary" onclick="restoreJob(\'' + job.id + '\',\'' + safeTitle + '\')">Restore</button>' +
+                      '<button type="button" class="btn-close-job" onclick="deleteJobPermanent(\'' + job.id + '\',\'' + safeTitle + '\')">Delete</button>'
+                    : '<button type="button" class="btn-secondary" style="padding:6px 12px;font-size:0.85rem;" onclick="deactivateJob(\'' + job.id + '\',\'' + safeTitle + '\')">Deactivate</button>' +
+                      '<button type="button" class="btn-close-job" onclick="deleteJobPermanent(\'' + job.id + '\',\'' + safeTitle + '\')">Delete</button>';
+
+                return '<div class="dispute-row ' + (isDeactivated ? 'deleted-user' : '') + '">' +
+                    '<div class="dispute-info"><h4>' + escapeHtml(job.title || '') +
+                    (isDeactivated ? ' <span style="color:#ef4444;">(Deactivated)</span>' : '') +
+                    '</h4><p>' + escapeHtml(job.category || '') + ' • ' + escapeHtml(job.location || '') +
+                    ' • ' + escapeHtml(poster) + ' • ' + date + ' • <strong>' + escapeHtml(job.status || '') + '</strong></p></div>' +
+                    '<div class="user-actions">' +
+                    '<div class="sort-box"><label>Order</label>' +
+                    '<input type="number" id="jOrder_' + job.id + '" value="' + orderVal + '" min="1" step="1">' +
+                    '<button type="button" class="btn-small" onclick="saveJobOrder(\'' + job.id + '\')">Save order</button></div> ' +
+                    '<a href="job.html?id=' + job.id + '" class="btn-small" target="_blank">View</a> ' + actions +
+                    '</div></div>';
+            }).join(''));
+        } catch (err) {
+            setHtml('allJobsList', '<p class="empty-dashboard">Error loading jobs.</p>');
+        }
+    }
+
+    async function saveJobOrder(jobId) {
+        var input = document.getElementById('jOrder_' + jobId);
+        if (!input) return;
+        var val = parseInt(input.value, 10);
+        if (isNaN(val) || val < 1) { alert('Enter a whole number 1 or higher.'); return; }
+        var res = await supabaseClient.from('job_posts').update({ sort_order: val }).eq('id', jobId).select('id, sort_order');
+        if (res.error) { alert('Error: ' + res.error.message); return; }
+        if (!res.data || res.data.length === 0) { alert('Order did not save. Check admin UPDATE permission on job_posts.'); return; }
+        alert('Job order saved: ' + val);
+        loadAllJobs();
+    }
+
+    async function deactivateJob(jobId, title) {
+        if (!confirm('Deactivate job "' + title + '"?')) return;
+        var res = await supabaseClient.from('job_posts').update({ status: 'Deactivated' }).eq('id', jobId).select('id, status');
+        if (res.error) { alert('Error: ' + res.error.message); return; }
+        if (!res.data || res.data.length === 0) { alert('Update did not apply.'); return; }
+        alert('Job deactivated.'); loadAllJobs(); loadStats();
+    }
+
+    async function restoreJob(jobId, title) {
+        if (!confirm('Restore job "' + title + '"?')) return;
+        var res = await supabaseClient.from('job_posts').update({ status: 'Open' }).eq('id', jobId).select('id, status');
+        if (res.error) { alert('Error: ' + res.error.message); return; }
+        if (!res.data || res.data.length === 0) { alert('Restore did not apply.'); return; }
+        alert('Job restored to Open.'); loadAllJobs(); loadStats();
+    }
+
+    async function deleteJobPermanent(jobId, title) {
+        if (!confirm('PERMANENTLY delete job "' + title + '"?')) return;
+        var res = await supabaseClient.from('job_posts').delete().eq('id', jobId).select('id');
+        if (res.error) { alert('Error: ' + res.error.message); return; }
+        if (!res.data || res.data.length === 0) { alert('Delete did not apply.'); return; }
+        alert('Job permanently deleted.'); loadAllJobs(); loadStats();
+    }
+
+    async function loadContactMails() {
+        if (!supabaseClient) { setHtml('contactMailsList', '<p class="empty-dashboard">Cannot connect.</p>'); return; }
+        try {
+            var res = await supabaseClient.from('contact_messages').select('*').order('created_at', { ascending: false }).limit(100);
+            if (res.error) { setHtml('contactMailsList', '<p class="empty-dashboard">Error: ' + res.error.message + '</p>'); return; }
+            if (!res.data || res.data.length === 0) { setHtml('contactMailsList', '<p class="empty-dashboard">No contact messages yet.</p>'); return; }
+
+            setHtml('contactMailsList', res.data.map(function (m) {
+                var date = m.created_at ? new Date(m.created_at).toLocaleString('en-GB') : '';
+                var unreadClass = m.read ? '' : 'unread';
+                var isRegistered = !!m.user_id;
+                var statusLabel = (m.status || 'open');
+                var safeId = String(m.id).replace(/'/g, "\\'");
+                var safeEmail = String(m.email || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                var replyBlock = '';
+                if (m.admin_reply) {
+                    replyBlock = '<div style="margin-top:10px;padding:10px;background:#ecfdf5;border-radius:8px;border:1px solid #a7f3d0;">' +
+                        '<strong>Your reply:</strong><br><span style="white-space:pre-wrap;">' + escapeHtml(m.admin_reply) + '</span>' +
+                        (m.replied_at ? '<br><small>' + new Date(m.replied_at).toLocaleString('en-GB') + '</small>' : '') + '</div>';
+                }
+
+                var actions = '';
+                if (!m.read) actions += '<button type="button" class="btn-small" onclick="markMailRead(\'' + safeId + '\')">Mark as Read</button> ';
+                if (isRegistered) {
+                    actions += '<button type="button" class="btn-primary" style="padding:6px 12px;font-size:0.85rem;" onclick="showReplyBox(\'' + safeId + '\')">Reply in-app</button> ';
+                } else {
+                    actions += '<button type="button" class="btn-small" onclick="copyEmail(\'' + safeEmail + '\')">Copy Email</button> ';
+                }
+                actions += '<button type="button" class="btn-close-job" onclick="deleteMail(\'' + safeId + '\')">Delete</button>';
+
+                var replyForm = '<div id="replyBox_' + safeId + '" style="display:none;margin-top:12px;">' +
+                    '<textarea id="replyText_' + safeId + '" placeholder="Type your reply..." style="width:100%;min-height:80px;padding:10px;border-radius:8px;border:1px solid var(--border);box-sizing:border-box;"></textarea>' +
+                    '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">' +
+                    '<button type="button" class="btn-primary" onclick="sendMailReply(\'' + safeId + '\',\'' + (m.user_id || '') + '\')">Send Reply</button>' +
+                    '<button type="button" class="btn-secondary" onclick="hideReplyBox(\'' + safeId + '\')">Cancel</button></div>' +
+                    '<p id="replyStatus_' + safeId + '" class="message" style="margin-top:8px;"></p></div>';
+
+                return '<div class="mail-row ' + unreadClass + '">' +
+                    '<p><strong>From:</strong> ' + escapeHtml(m.name || 'Anonymous') + ' &lt;' + escapeHtml(m.email || '') + '&gt;' +
+                    (isRegistered ? ' <span style="color:#16a34a;font-weight:600;">(Registered – reply in-app)</span>' : ' <span style="color:#64748b;">(Guest – email manually)</span>') + '</p>' +
+                    '<p><strong>Phone:</strong> ' + escapeHtml(m.phone || '—') + ' · <strong>Status:</strong> ' + escapeHtml(statusLabel) + ' · <strong>Date:</strong> ' + date + '</p>' +
+                    '<p style="white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:8px;">' + escapeHtml(m.message || '') + '</p>' +
+                    replyBlock + '<div class="user-actions" style="margin-top:10px;">' + actions + '</div>' +
+                    (isRegistered ? replyForm : '') + '</div>';
+            }).join(''));
+        } catch (err) {
+            setHtml('contactMailsList', '<p class="empty-dashboard">Error loading messages.</p>');
+        }
+    }
+
+    async function markMailRead(id) {
+        await supabaseClient.from('contact_messages').update({ read: true }).eq('id', id);
+        loadContactMails();
+    }
+
+    function showReplyBox(id) {
+        var box = document.getElementById('replyBox_' + id);
+        if (box) box.style.display = 'block';
+    }
+
+    function hideReplyBox(id) {
+        var box = document.getElementById('replyBox_' + id);
+        if (box) box.style.display = 'none';
+    }
+
+    function copyEmail(email) {
+        if (!email) { alert('No email address.'); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(email).then(function () {
+                alert('Email copied: ' + email);
+            }).catch(function () { prompt('Copy this email:', email); });
+        } else {
+            prompt('Copy this email:', email);
+        }
+    }
+
+    async function sendMailReply(messageId, userId) {
+        var textEl = document.getElementById('replyText_' + messageId);
+        var statusEl = document.getElementById('replyStatus_' + messageId);
+        var reply = textEl ? (textEl.value || '').trim() : '';
+        if (!reply) {
+            if (statusEl) { statusEl.textContent = 'Please type a reply first.'; statusEl.className = 'message error'; }
+            return;
+        }
+        if (statusEl) { statusEl.textContent = 'Sending...'; statusEl.className = 'message'; }
+        try {
+            var updateRes = await supabaseClient.from('contact_messages').update({
+                admin_reply: reply, status: 'replied', read: true, replied_at: new Date().toISOString()
+            }).eq('id', messageId).select('id');
+            if (updateRes.error) {
+                if (statusEl) { statusEl.textContent = 'Error: ' + updateRes.error.message; statusEl.className = 'message error'; }
+                return;
+            }
+            if (userId) {
+                await supabaseClient.from('notifications').insert([{
+                    user_id: userId, title: 'Reply from Handy Man Team', message: reply, read: false
+                }]);
+            }
+            alert('Reply sent.');
+            loadContactMails();
+        } catch (err) {
+            if (statusEl) { statusEl.textContent = 'Something went wrong.'; statusEl.className = 'message error'; }
+        }
+    }
+
+    async function deleteMail(id) {
+        if (!confirm('Delete this message permanently?')) return;
+        var res = await supabaseClient.from('contact_messages').delete().eq('id', id).select('id');
+        if (res.error) { alert('Could not delete: ' + res.error.message); return; }
+        if (!res.data || res.data.length === 0) { alert('Delete did not apply.'); return; }
+        loadContactMails();
+    }
     </script>
 </body>
 </html>
