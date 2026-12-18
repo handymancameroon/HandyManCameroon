@@ -8,7 +8,6 @@
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://handymancameroon.pages.dev/post-job.html">
 
-    <!-- Favicon + Icons + Web App Manifest (SEO + mobile) -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/favicon.svg">
@@ -31,7 +30,8 @@
                 <a href="index.html" data-i18n="nav_home">Home</a>
                 <a href="workers.html" data-i18n="nav_workers">Find Workers</a>
                 <a href="jobs.html" data-i18n="nav_jobs">Find Jobs</a>
-                <a href="login.html" class="btn-secondary" data-i18n="nav_join">Join as Worker</a>
+                <a href="contact.html" data-i18n="contact_us">Contact Us</a>
+                <a href="join.html" class="btn-secondary" data-i18n="nav_join">Join as Worker</a>
                 <a href="post-job.html" class="btn-secondary" data-i18n="nav_post">Post a Job</a>
                 <a href="login.html" class="btn-secondary" id="authBtn" data-i18n="nav_login">Login</a>
             </nav>
@@ -91,8 +91,8 @@
                             <option value="Others">Others (specify below)</option>
                         </select>
                         <div id="jCustomCategoryField" class="custom-category-field">
-                            <input type="text" id="jCustomCategory" placeholder="Enter the category you need (max 5 words)">
-                            <small class="upload-hint">Maximum 5 words. Extra words are removed automatically.</small>
+                            <input type="text" id="jCustomCategory" data-i18n-placeholder="custom_category_ph" placeholder="Enter the category you need (max 5 words)">
+                            <small class="upload-hint" data-i18n="max_five_words">Maximum 5 words. Extra words are removed automatically.</small>
                         </div>
                     </div>
                     <div class="form-group">
@@ -122,14 +122,14 @@
                             <option value="Other">Other (specify below)</option>
                         </select>
                         <div id="jCustomTownField" class="custom-town-field">
-                            <input type="text" id="jCustomTown" placeholder="Enter your town">
+                            <input type="text" id="jCustomTown" data-i18n-placeholder="custom_town_ph" placeholder="Enter your town">
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label data-i18n="job_location_label">More precise location (optional)</label>
                         <input type="text" id="jLocationDetail" data-i18n-placeholder="job_location_placeholder" placeholder="e.g. Molyko, opposite Total">
-                        <small class="upload-hint">Quarter or landmark (optional).</small>
+                        <small class="upload-hint" data-i18n="quarter_hint">Quarter or landmark (optional).</small>
                     </div>
 
                     <div class="form-group">
@@ -148,6 +148,36 @@
     <script src="config.js"></script>
     <script src="app.js"></script>
     <script>
+        (function addPageI18n() {
+            if (typeof I18N === 'undefined') return;
+            if (I18N.en) {
+                I18N.en.contact_us = I18N.en.contact_us || "Contact Us";
+                I18N.en.login_required_title = I18N.en.login_required_title || "Login Required";
+                I18N.en.login_required_post = I18N.en.login_required_post || "You need to be logged in to post a job.";
+                I18N.en.please_login_first = I18N.en.please_login_first || "Please login first.";
+                I18N.en.job_posted_ok = I18N.en.job_posted_ok || "Job posted successfully! Workers have been notified. Redirecting...";
+                I18N.en.custom_category_ph = I18N.en.custom_category_ph || "Enter the category you need (max 5 words)";
+                I18N.en.custom_town_ph = I18N.en.custom_town_ph || "Enter your town";
+                I18N.en.max_five_words = I18N.en.max_five_words || "Maximum 5 words. Extra words are removed automatically.";
+                I18N.en.quarter_hint = I18N.en.quarter_hint || "Quarter or landmark (optional).";
+            }
+            if (I18N.fr) {
+                I18N.fr.contact_us = I18N.fr.contact_us || "Contactez-nous";
+                I18N.fr.login_required_title = I18N.fr.login_required_title || "Connexion requise";
+                I18N.fr.login_required_post = I18N.fr.login_required_post || "Vous devez être connecté pour publier un emploi.";
+                I18N.fr.please_login_first = I18N.fr.please_login_first || "Veuillez d'abord vous connecter.";
+                I18N.fr.job_posted_ok = I18N.fr.job_posted_ok || "Emploi publié avec succès ! Les ouvriers ont été notifiés. Redirection...";
+                I18N.fr.custom_category_ph = I18N.fr.custom_category_ph || "Entrez la catégorie dont vous avez besoin (max 5 mots)";
+                I18N.fr.custom_town_ph = I18N.fr.custom_town_ph || "Entrez votre ville";
+                I18N.fr.max_five_words = I18N.fr.max_five_words || "Maximum 5 mots. Les mots en trop sont retirés automatiquement.";
+                I18N.fr.quarter_hint = I18N.fr.quarter_hint || "Quartier ou point de repère (optionnel).";
+            }
+        })();
+
+        function tt(key) {
+            return (typeof t === 'function') ? t(key) : key;
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             if (typeof initMobileMenu === 'function') initMobileMenu();
             await checkAuth();
@@ -162,11 +192,10 @@
             }
             
             if (!currentUser) {
-                document.getElementById('postJobBox').innerHTML = `
-                    <h2>Login Required</h2>
-                    <p>You need to be logged in to post a job.</p>
-                    <a href="login.html" class="btn-primary full" style="margin-top: 20px; display: inline-block;">${t('nav_login')}</a>
-                `;
+                document.getElementById('postJobBox').innerHTML =
+                    '<h2>' + tt('login_required_title') + '</h2>' +
+                    '<p>' + tt('login_required_post') + '</p>' +
+                    '<a href="login.html" class="btn-primary full" style="margin-top: 20px; display: inline-block;">' + tt('nav_login') + '</a>';
             }
         });
 
@@ -224,7 +253,7 @@
             
             const { data: { user } } = await supabaseClient.auth.getUser();
             if (!user) {
-                showJobMessage('Please login first.', 'error');
+                showJobMessage(tt('please_login_first'), 'error');
                 return;
             }
 
@@ -277,7 +306,7 @@
                 console.log('Notification creation skipped:', notifyErr.message);
             }
             
-            showJobMessage('Job posted successfully! Workers have been notified. Redirecting...', 'success');
+            showJobMessage(tt('job_posted_ok'), 'success');
             setTimeout(() => window.location.href = 'jobs.html', 1500);
         }
 
