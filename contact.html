@@ -51,12 +51,13 @@
         <div class="container">
             <a href="index.html" class="logo">🔧 Handy Man</a>
             <nav class="nav" id="nav">
-                <a href="index.html">Home</a>
-                <a href="workers.html">Find Workers</a>
-                <a href="jobs.html">Find Jobs</a>
-                <a href="join.html" class="btn-secondary">Join as Worker</a>
-                <a href="post-job.html" class="btn-secondary">Post a Job</a>
-                <a href="login.html" class="btn-secondary" id="authBtn">Login</a>
+                <a href="index.html" data-i18n="nav_home">Home</a>
+                <a href="workers.html" data-i18n="nav_workers">Find Workers</a>
+                <a href="jobs.html" data-i18n="nav_jobs">Find Jobs</a>
+                <a href="contact.html" data-i18n="contact_us">Contact Us</a>
+                <a href="join.html" class="btn-secondary" data-i18n="nav_join">Join as Worker</a>
+                <a href="post-job.html" class="btn-secondary" data-i18n="nav_post">Post a Job</a>
+                <a href="login.html" class="btn-secondary" id="authBtn" data-i18n="nav_login">Login</a>
             </nav>
             <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu">☰</button>
         </div>
@@ -64,30 +65,30 @@
 
     <main style="padding: 40px 0;">
         <div class="container">
-            <h1 style="text-align:center; margin-bottom: 8px;">Contact Handy Man Team</h1>
-            <p class="contact-note" style="text-align:center;">
+            <h1 style="text-align:center; margin-bottom: 8px;" data-i18n="contact_page_title">Contact Handy Man Team</h1>
+            <p class="contact-note" style="text-align:center;" data-i18n="contact_page_note">
                 Send us a message. If you are logged in, we can also reply inside your account.
             </p>
 
             <div class="contact-box">
                 <form id="contactForm" onsubmit="sendContactMessage(event)">
                     <div class="form-group">
-                        <label for="contactName">Your Name *</label>
-                        <input type="text" id="contactName" required maxlength="100" placeholder="Full name">
+                        <label for="contactName" data-i18n="contact_name_label">Your Name *</label>
+                        <input type="text" id="contactName" required maxlength="100" data-i18n-placeholder="contact_name_ph" placeholder="Full name">
                     </div>
                     <div class="form-group">
-                        <label for="contactEmail">Email *</label>
-                        <input type="email" id="contactEmail" required maxlength="150" placeholder="you@example.com">
+                        <label for="contactEmail" data-i18n="email_label">Email *</label>
+                        <input type="email" id="contactEmail" required maxlength="150" data-i18n-placeholder="contact_email_ph" placeholder="you@example.com">
                     </div>
                     <div class="form-group">
-                        <label for="contactPhone">Phone (optional)</label>
-                        <input type="text" id="contactPhone" maxlength="30" placeholder="e.g. 6XX XXX XXX">
+                        <label for="contactPhone" data-i18n="contact_phone_label">Phone (optional)</label>
+                        <input type="text" id="contactPhone" maxlength="30" data-i18n-placeholder="contact_phone_ph" placeholder="e.g. 6XX XXX XXX">
                     </div>
                     <div class="form-group">
-                        <label for="contactMessage">Message *</label>
-                        <textarea id="contactMessage" required maxlength="2000" placeholder="Write your message here..."></textarea>
+                        <label for="contactMessage" data-i18n="contact_message_label">Message *</label>
+                        <textarea id="contactMessage" required maxlength="2000" data-i18n-placeholder="contact_message_ph" placeholder="Write your message here..."></textarea>
                     </div>
-                    <button type="submit" class="btn-primary" id="contactSubmitBtn" style="width:100%;">Send Message</button>
+                    <button type="submit" class="btn-primary" id="contactSubmitBtn" style="width:100%;" data-i18n="send_message">Send Message</button>
                     <p id="contactStatus" class="message" style="margin-top:12px;"></p>
                 </form>
             </div>
@@ -96,11 +97,11 @@
 
     <footer class="footer">
         <div class="container">
-            <p>Handy Man Cameroon — Find trusted local help across Cameroon.</p>
+            <p data-i18n="footer_tagline">Handy Man Cameroon — Find trusted local help across Cameroon.</p>
             <p style="margin-top:8px;">
-                <a href="workers.html">Find Workers</a> ·
-                <a href="jobs.html">Find Jobs</a> ·
-                <a href="contact.html">Contact Us</a>
+                <a href="workers.html" data-i18n="nav_workers">Find Workers</a> ·
+                <a href="jobs.html" data-i18n="nav_jobs">Find Jobs</a> ·
+                <a href="contact.html" data-i18n="contact_us">Contact Us</a>
             </p>
         </div>
     </footer>
@@ -109,12 +110,60 @@
     <script src="config.js"></script>
     <script src="app.js"></script>
     <script>
+        // Page-local translations (adds to I18N without removing anything)
+        (function addContactTranslations() {
+            if (typeof I18N === 'undefined') return;
+            if (I18N.en) {
+                I18N.en.contact_page_title = I18N.en.contact_page_title || "Contact Handy Man Team";
+                I18N.en.contact_page_note = I18N.en.contact_page_note || "Send us a message. If you are logged in, we can also reply inside your account.";
+                I18N.en.contact_name_label = I18N.en.contact_name_label || "Your Name *";
+                I18N.en.contact_phone_label = I18N.en.contact_phone_label || "Phone (optional)";
+                I18N.en.contact_message_label = I18N.en.contact_message_label || "Message *";
+                I18N.en.contact_name_ph = I18N.en.contact_name_ph || "Full name";
+                I18N.en.contact_email_ph = I18N.en.contact_email_ph || "you@example.com";
+                I18N.en.contact_phone_ph = I18N.en.contact_phone_ph || "e.g. 6XX XXX XXX";
+                I18N.en.contact_message_ph = I18N.en.contact_message_ph || "Write your message here...";
+                I18N.en.contact_fill_required = I18N.en.contact_fill_required || "Please fill in name, email and message.";
+                I18N.en.contact_cannot_connect = I18N.en.contact_cannot_connect || "Cannot connect. Please refresh and try again.";
+                I18N.en.contact_sending = I18N.en.contact_sending || "Sending...";
+                I18N.en.contact_sent = I18N.en.contact_sent || "Message sent successfully! We will reply as soon as possible.";
+                I18N.en.contact_could_not_send = I18N.en.contact_could_not_send || "Could not send: ";
+                I18N.en.contact_error = I18N.en.contact_error || "Something went wrong. Please try again.";
+                I18N.en.contact_us = I18N.en.contact_us || "Contact Us";
+            }
+            if (I18N.fr) {
+                I18N.fr.contact_page_title = I18N.fr.contact_page_title || "Contacter l'équipe Handy Man";
+                I18N.fr.contact_page_note = I18N.fr.contact_page_note || "Envoyez-nous un message. Si vous êtes connecté, nous pouvons aussi répondre dans votre compte.";
+                I18N.fr.contact_name_label = I18N.fr.contact_name_label || "Votre nom *";
+                I18N.fr.contact_phone_label = I18N.fr.contact_phone_label || "Téléphone (optionnel)";
+                I18N.fr.contact_message_label = I18N.fr.contact_message_label || "Message *";
+                I18N.fr.contact_name_ph = I18N.fr.contact_name_ph || "Nom complet";
+                I18N.fr.contact_email_ph = I18N.fr.contact_email_ph || "vous@exemple.com";
+                I18N.fr.contact_phone_ph = I18N.fr.contact_phone_ph || "ex. 6XX XXX XXX";
+                I18N.fr.contact_message_ph = I18N.fr.contact_message_ph || "Écrivez votre message ici...";
+                I18N.fr.contact_fill_required = I18N.fr.contact_fill_required || "Veuillez renseigner le nom, l'email et le message.";
+                I18N.fr.contact_cannot_connect = I18N.fr.contact_cannot_connect || "Impossible de se connecter. Veuillez actualiser et réessayer.";
+                I18N.fr.contact_sending = I18N.fr.contact_sending || "Envoi...";
+                I18N.fr.contact_sent = I18N.fr.contact_sent || "Message envoyé avec succès ! Nous vous répondrons dès que possible.";
+                I18N.fr.contact_could_not_send = I18N.fr.contact_could_not_send || "Impossible d'envoyer : ";
+                I18N.fr.contact_error = I18N.fr.contact_error || "Une erreur s'est produite. Veuillez réessayer.";
+                I18N.fr.contact_us = I18N.fr.contact_us || "Contactez-nous";
+                I18N.fr.send_message = I18N.fr.send_message || "Envoyer le message";
+                I18N.fr.email_label = I18N.fr.email_label || "Email";
+            }
+        })();
+
+        function tt(key) {
+            if (typeof t === 'function') return t(key);
+            return key;
+        }
+
         document.addEventListener('DOMContentLoaded', async function () {
             if (typeof checkAuth === 'function') await checkAuth();
             if (typeof applyLanguage === 'function') applyLanguage();
 
             // Prefill for logged-in users
-            if (currentUser && currentProfile) {
+            if (typeof currentUser !== 'undefined' && currentUser && typeof currentProfile !== 'undefined' && currentProfile) {
                 var nameEl = document.getElementById('contactName');
                 var emailEl = document.getElementById('contactEmail');
                 var phoneEl = document.getElementById('contactPhone');
@@ -134,18 +183,18 @@
             var message = (document.getElementById('contactMessage').value || '').trim();
 
             if (!name || !email || !message) {
-                status.textContent = 'Please fill in name, email and message.';
+                status.textContent = tt('contact_fill_required');
                 status.className = 'message error';
                 return;
             }
-            if (!supabaseClient) {
-                status.textContent = 'Cannot connect. Please refresh and try again.';
+            if (typeof supabaseClient === 'undefined' || !supabaseClient) {
+                status.textContent = tt('contact_cannot_connect');
                 status.className = 'message error';
                 return;
             }
 
             btn.disabled = true;
-            btn.textContent = 'Sending...';
+            btn.textContent = tt('contact_sending');
             status.textContent = '';
             status.className = 'message';
 
@@ -158,29 +207,29 @@
                     read: false,
                     status: 'open'
                 };
-                if (currentUser && currentUser.id) {
+                if (typeof currentUser !== 'undefined' && currentUser && currentUser.id) {
                     row.user_id = currentUser.id;
                 }
 
                 var res = await supabaseClient.from('contact_messages').insert([row]);
                 if (res.error) {
-                    status.textContent = 'Could not send: ' + res.error.message;
+                    status.textContent = tt('contact_could_not_send') + res.error.message;
                     status.className = 'message error';
                     btn.disabled = false;
-                    btn.textContent = 'Send Message';
+                    btn.textContent = tt('send_message');
                     return;
                 }
 
-                status.textContent = 'Message sent successfully! We will reply as soon as possible.';
+                status.textContent = tt('contact_sent');
                 status.className = 'message success';
                 document.getElementById('contactMessage').value = '';
                 btn.disabled = false;
-                btn.textContent = 'Send Message';
+                btn.textContent = tt('send_message');
             } catch (err) {
-                status.textContent = 'Something went wrong. Please try again.';
+                status.textContent = tt('contact_error');
                 status.className = 'message error';
                 btn.disabled = false;
-                btn.textContent = 'Send Message';
+                btn.textContent = tt('send_message');
             }
         }
     </script>
