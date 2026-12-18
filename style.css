@@ -1406,3 +1406,89 @@ html[lang="fr"] .header .container {
     .desktop-only { display: block !important; }
     .mobile-only { display: none !important; }
 }
+/* ========== WORKER OF THE DAY ========== */
+.worker-of-day-card {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    z-index: 10;
+    width: 260px;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    color: var(--text);
+}
+.worker-of-day-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.3);
+}
+.worker-of-day-card .wod-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.worker-of-day-card img {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #2563eb;
+    margin-bottom: 10px;
+}
+.worker-of-day-card h4 {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+    color: #0f172a;
+}
+.worker-of-day-card .wod-cat {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+}
+.worker-of-day-card .wod-loc {
+    color: var(--text-light);
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+}
+.worker-of-day-card .wod-rating {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+/* Mobile version (under slider) */
+.worker-of-day-mobile {
+    padding: 20px 16px 0;
+}
+.worker-of-day-mobile .worker-of-day-card {
+    position: static;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+}
+
+/* Visibility helpers */
+.desktop-only { display: block; }
+.mobile-only { display: none; }
+
+@media (max-width: 768px) {
+    .desktop-only { display: none !important; }
+    .mobile-only { display: block !important; }
+    .hero-carousel { height: 480px; }
+}
+@media (min-width: 769px) {
+    .desktop-only { display: block !important; }
+    .mobile-only { display: none !important; }
+}
