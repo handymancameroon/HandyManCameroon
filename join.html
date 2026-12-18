@@ -59,14 +59,14 @@
     <main class="auth-page">
         <div class="container">
             <div class="auth-box">
-                <h2>Join as a Service Provider</h2>
-                <p>Create your worker profile to receive jobs anywhere in Cameroon.</p>
+                <h2 data-i18n="join_title">Join as a Service Provider</h2>
+                <p data-i18n="join_sub">Create your worker profile to receive jobs anywhere in Cameroon.</p>
 
                 <form id="workerForm" onsubmit="handleWorkerJoin(event)">
                     <div class="form-group">
-                        <label>Town where you work *</label>
+                        <label data-i18n="town_label">Town where you work *</label>
                         <select id="wTown" required onchange="handleJoinTownChange()">
-                            <option value="">Select town</option>
+                            <option value="" data-i18n="select_town">Select town</option>
                             <option value="Buea">Buea</option>
                             <option value="Limbe">Limbe</option>
                             <option value="Douala">Douala</option>
@@ -85,17 +85,17 @@
                             <option value="Edéa">Edéa</option>
                             <option value="Mutengene">Mutengene</option>
                             <option value="Tiko">Tiko</option>
-                            <option value="Other">Other (specify below)</option>
+                            <option value="Other" data-i18n="other">Other (specify below)</option>
                         </select>
                         <div id="wCustomTownField" class="custom-town-field">
-                            <input type="text" id="wCustomTown" placeholder="Enter your town">
+                            <input type="text" id="wCustomTown" data-i18n-placeholder="enter_town_placeholder" placeholder="Enter your town">
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>Service Category *</label>
+                        <label data-i18n="category_label">Service Category *</label>
                         <select id="wCategory" required onchange="handleJoinCategoryChange()">
-                            <option value="">Select your main skill</option>
+                            <option value="" data-i18n="select_skill">Select your main skill</option>
                             <option value="Plumbing">Plumbing</option>
                             <option value="Electrical">Electrical</option>
                             <option value="Carpentry">Carpentry</option>
@@ -130,46 +130,46 @@
                             <option value="Tiler">Tiler</option>
                             <option value="Staff Man">Staff Man</option>
                             <option value="Blocks Supplies">Blocks Supplies</option>
-                            <option value="Others">Others (specify below)</option>
+                            <option value="Others" data-i18n="other">Others (specify below)</option>
                         </select>
                         <div id="wCustomCategoryField" class="custom-category-field">
-                            <input type="text" id="wCustomCategory" placeholder="Enter your skill or category (max 5 words)">
-                            <small class="upload-hint">Maximum 5 words. Extra words are removed automatically.</small>
+                            <input type="text" id="wCustomCategory" data-i18n-placeholder="custom_skill_placeholder" placeholder="Enter your skill or category (max 5 words)">
+                            <small class="upload-hint" data-i18n="max_five_words">Maximum 5 words. Extra words are removed automatically.</small>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>Description of Services *</label>
-                        <textarea id="wDescription" required rows="4" placeholder="Describe what you do, your skills, and experience..."></textarea>
+                        <label data-i18n="description_label">Description of Services *</label>
+                        <textarea id="wDescription" required rows="4" data-i18n-placeholder="desc_placeholder" placeholder="Describe what you do, your skills, and experience..."></textarea>
                     </div>
 
                     <div class="form-group">
-                        <label>Years of Experience</label>
+                        <label data-i18n="experience_label">Years of Experience</label>
                         <input type="number" id="wExperience" min="0" value="0">
                     </div>
 
                     <div class="form-group">
-                        <label>Phone for Calls</label>
+                        <label data-i18n="phone_label">Phone for Calls</label>
                         <input type="tel" id="wPhone" placeholder="6XX XXX XXX">
                     </div>
 
                     <div class="form-group">
-                        <label>WhatsApp Number</label>
+                        <label data-i18n="whatsapp_label">WhatsApp Number</label>
                         <input type="tel" id="wWhatsapp" placeholder="6XX XXX XXX">
                     </div>
 
                     <div class="form-group">
-                        <label>Profile Photo (optional)</label>
+                        <label data-i18n="profile_photo_optional">Profile Photo (optional)</label>
                         <input type="file" id="wAvatar" accept="image/*">
-                        <small class="upload-hint">Choose from gallery or take a photo with your camera.</small>
+                        <small class="upload-hint" data-i18n="photo_hint_camera">Choose from gallery or take a photo with your camera.</small>
                     </div>
 
                     <div class="form-group">
-                        <label>Portfolio Photos (up to 2, optional)</label>
+                        <label data-i18n="portfolio_photos_optional">Portfolio Photos (up to 2, optional)</label>
                         <input type="file" id="wPortfolio" accept="image/*" multiple>
                     </div>
 
-                    <button type="submit" class="btn-primary full">Create Profile</button>
+                    <button type="submit" class="btn-primary full" data-i18n="create_profile">Create Profile</button>
                 </form>
 
                 <p id="joinMessage" class="message"></p>
@@ -259,11 +259,11 @@
 
         async function handleWorkerJoin(e) {
             e.preventDefault();
-            showJoinMessage('Creating profile...', '');
+            showJoinMessage(typeof t === 'function' ? t('creating_profile') : 'Creating profile...', '');
 
             try {
                 if (!supabaseClient || !currentUser) {
-                    showJoinMessage('Please login first.', 'error');
+                    showJoinMessage(typeof t === 'function' ? t('please_login_first') : 'Please login first.', 'error');
                     return;
                 }
 
@@ -276,7 +276,7 @@
                 var whatsapp = document.getElementById('wWhatsapp').value.trim();
 
                 if (!town || !category || !description) {
-                    showJoinMessage('Please fill all required fields.', 'error');
+                    showJoinMessage(typeof t === 'function' ? t('fill_required_fields') : 'Please fill all required fields.', 'error');
                     return;
                 }
 
@@ -317,16 +317,16 @@
                     .upsert([details], { onConflict: 'id' });
 
                 if (error) {
-                    showJoinMessage('Error: ' + error.message, 'error');
+                    showJoinMessage((typeof t === 'function' ? t('error') : 'Error') + ': ' + error.message, 'error');
                 } else {
-                    showJoinMessage('Profile created successfully! Redirecting...', 'success');
+                    showJoinMessage(typeof t === 'function' ? t('profile_created_success') : 'Profile created successfully! Redirecting...', 'success');
                     setTimeout(function () {
                         window.location.href = 'dashboard.html';
                     }, 1500);
                 }
             } catch (err) {
                 console.error(err);
-                showJoinMessage('Something went wrong. Please try again.', 'error');
+                showJoinMessage(typeof t === 'function' ? t('something_went_wrong') : 'Something went wrong. Please try again.', 'error');
             }
         }
 
