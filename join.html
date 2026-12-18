@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -90,6 +91,13 @@
                         <div id="wCustomTownField" class="custom-town-field">
                             <input type="text" id="wCustomTown" data-i18n-placeholder="enter_town_placeholder" placeholder="Enter your town">
                         </div>
+                    </div>
+
+                    <!-- NEW: Neighbourhood or Quarter (optional) - after Town -->
+                    <div class="form-group">
+                        <label data-i18n="neighbourhood_label">Neighbourhood or quarter</label>
+                        <input type="text" id="wNeighbourhood" data-i18n-placeholder="neighbourhood_placeholder" placeholder="e.g. Molyko, Bonaberi, Makepe...">
+                        <small class="upload-hint" data-i18n="neighbourhood_hint">Optional – helps clients find workers near them</small>
                     </div>
 
                     <div class="form-group">
@@ -274,6 +282,7 @@
                 var experience = parseInt(document.getElementById('wExperience').value) || 0;
                 var phone = document.getElementById('wPhone').value.trim();
                 var whatsapp = document.getElementById('wWhatsapp').value.trim();
+                var neighbourhood = (document.getElementById('wNeighbourhood') || {}).value ? document.getElementById('wNeighbourhood').value.trim() : '';
 
                 if (!town || !category || !description) {
                     showJoinMessage(typeof t === 'function' ? t('fill_required_fields') : 'Please fill all required fields.', 'error');
@@ -309,7 +318,8 @@
                     availability: 'Available',
                     rating: 0,
                     review_count: 0,
-                    portfolio: portfolioUrls.length > 0 ? portfolioUrls : null
+                    portfolio: portfolioUrls.length > 0 ? portfolioUrls : null,
+                    neighbourhood: neighbourhood || null
                 };
 
                 var { error } = await supabaseClient
