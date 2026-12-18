@@ -141,6 +141,51 @@
             flex-wrap: wrap;
             margin-top: 8px;
         }
+                /* ========== WORKER OF THE DAY (admin) ========== */
+        .wod-admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+        .wod-day-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .wod-day-card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+        .wod-day-card .wod-current {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            min-height: 48px;
+        }
+        .wod-day-card .wod-current img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #2563eb;
+        }
+        .wod-day-card select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+        .wod-day-card .wod-save-status {
+            font-size: 0.85rem;
+            margin-top: 8px;
+            min-height: 1.2em;
+        }
+        .wod-day-card.today-highlight {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+        }
     </style>
 </head>
 <body>
