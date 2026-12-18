@@ -16,7 +16,6 @@
     <meta property="og:image" content="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=80">
     <meta name="twitter:card" content="summary_large_image">
 
-    <!-- Favicon + Icons + Web App Manifest (SEO + mobile) -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/favicon.svg">
@@ -34,7 +33,7 @@
                 <a href="index.html" data-i18n="nav_home">Home</a>
                 <a href="workers.html" data-i18n="nav_workers">Find Workers</a>
                 <a href="jobs.html" data-i18n="nav_jobs">Find Jobs</a>
-                <a href="contact.html">Contact Us</a>
+                <a href="contact.html" data-i18n="contact_us">Contact Us</a>
                 <a href="join.html" class="btn-secondary" data-i18n="nav_join">Join as Worker</a>
                 <a href="post-job.html" class="btn-secondary" data-i18n="nav_post">Post a Job</a>
                 <a href="login.html" class="btn-secondary" id="authBtn" data-i18n="nav_login">Login</a>
@@ -88,7 +87,7 @@
                 </select>
                 <button type="button" onclick="performSearch()" class="btn-primary" data-i18n="search">Search</button>
             </div>
-            <p id="othersHint" style="display:none;color:var(--text-light);font-size:0.9rem;margin:8px 0 12px;">
+            <p id="othersHint" data-i18n="others_hint_jobs" style="display:none;color:var(--text-light);font-size:0.9rem;margin:8px 0 12px;">
                 Showing jobs in custom / other categories (skills not in the main list).
             </p>
             <div class="job-grid" id="jobsResults">
@@ -101,6 +100,23 @@
     <script src="config.js"></script>
     <script src="app.js"></script>
     <script>
+        (function addPageI18n() {
+            if (typeof I18N === 'undefined') return;
+            if (I18N.en) {
+                I18N.en.contact_us = I18N.en.contact_us || "Contact Us";
+                I18N.en.others_hint_jobs = I18N.en.others_hint_jobs || "Showing jobs in custom / other categories (skills not in the main list).";
+                I18N.en.posted_by = I18N.en.posted_by || "Posted by";
+                I18N.en.budget_not_specified = I18N.en.budget_not_specified || "Budget not specified";
+            }
+            if (I18N.fr) {
+                I18N.fr.contact_us = I18N.fr.contact_us || "Contactez-nous";
+                I18N.fr.others_hint_jobs = I18N.fr.others_hint_jobs || "Affichage des emplois dans des catégories personnalisées / autres (compétences hors liste principale).";
+                I18N.fr.posted_by = I18N.fr.posted_by || "Publié par";
+                I18N.fr.budget_not_specified = I18N.fr.budget_not_specified || "Budget non précisé";
+                I18N.fr.anonymous = I18N.fr.anonymous || "Anonyme";
+            }
+        })();
+
         var STANDARD_CATEGORIES = [
             'Plumbing', 'Electrical', 'Carpentry', 'Cleaning', 'Painting', 'Masonry',
             'Builder', 'Welder',
@@ -183,10 +199,13 @@
             var category = catEl ? catEl.value : '';
 
             container.innerHTML = '<p class="loading">' + (typeof t === 'function' ? t('loading') : 'Searching...') + '</p>';
-            if (hint) hint.style.display = (category === 'Others') ? 'block' : 'none';
+            if (hint) {
+                hint.style.display = (category === 'Others') ? 'block' : 'none';
+                if (category === 'Others' && typeof t === 'function') hint.textContent = t('others_hint_jobs');
+            }
 
             if (typeof supabaseClient === 'undefined' || !supabaseClient) {
-                container.innerHTML = '<p class="empty">Cannot load jobs. Please refresh.</p>';
+                container.innerHTML = '<p class="empty">' + (typeof t === 'function' ? t('cannot_connect') : 'Cannot load jobs. Please refresh.') + '</p>';
                 return;
             }
 
@@ -253,19 +272,27 @@
 
         function renderJobs(jobs, container) {
             var html = '';
+            var postedBy = (typeof t === 'function') ? t('posted_by') : 'Posted by';
+            var budgetNs = (typeof t === 'function') ? t('budget_not_specified') : 'Budget not specified';
+            var anon = (typeof t === 'function') ? t('anonymous') : 'Anonymous';
             for (var i = 0; i < jobs.length; i++) {
                 var j = jobs[i];
                 var catLabel = (typeof getCategoryDisplayName === 'function')
                     ? getCategoryDisplayName(j.category || 'Others')
                     : (j.category || 'General');
-                var poster = escapeHtml((j.profiles && j.profiles.full_name) ? j.profiles.full_name : 'Anonymous');
+                var poster = (typeof escapeHtml === 'function')
+                    ? escapeHtml((j.profiles && j.profiles.full_name) ? j.profiles.full_name : anon)
+                    : ((j.profiles && j.profiles.full_name) ? j.profiles.full_name : anon);
+                var title = (typeof escapeHtml === 'function') ? escapeHtml(j.title || '') : (j.title || '');
+                var loc = (typeof escapeHtml === 'function') ? escapeHtml(j.location || 'Cameroon') : (j.location || 'Cameroon');
+                var budget = (typeof escapeHtml === 'function') ? escapeHtml(j.budget || budgetNs) : (j.budget || budgetNs);
                 html += '<div class="job-card" onclick="viewJob(\'' + j.id + '\')">' +
                     '<span class="job-status">' + (j.status || '') + '</span>' +
-                    '<h3>' + escapeHtml(j.title || '') + '</h3>' +
+                    '<h3>' + title + '</h3>' +
                     '<p class="job-category">' + catLabel + '</p>' +
-                    '<p class="job-location">📍 ' + escapeHtml(j.location || 'Cameroon') + '</p>' +
-                    '<p class="job-budget">' + escapeHtml(j.budget || 'Budget not specified') + '</p>' +
-                    '<p style="color: var(--text-light); font-size: 0.875rem;">Posted by ' + poster + '</p>' +
+                    '<p class="job-location">📍 ' + loc + '</p>' +
+                    '<p class="job-budget">' + budget + '</p>' +
+                    '<p style="color: var(--text-light); font-size: 0.875rem;">' + postedBy + ' ' + poster + '</p>' +
                     '<button class="btn-small" style="margin-top: 12px;">' +
                     (typeof t === 'function' ? t('view_job') : 'View Job') + '</button>' +
                     '</div>';
