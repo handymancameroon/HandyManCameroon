@@ -1685,7 +1685,82 @@ function buildContactLinks(phone) {
         call: 'tel:+237' + local
     };
 }
+// ============================================================================
+// WORKER OF THE DAY
+// ============================================================================
+async function loadWorkerOfTheDay() {
+    if (!supabaseClient) return;
+    try {
+        var today = new Date().getDay(); // 0 = Sunday ... 6 = Saturday
 
+        var { data: row, error } = await supabaseClient
+            .from('worker_of_the_day')
+            .select('worker_id')
+            .eq('day_of_week', today)
+            .maybeSingle();
+
+        if (error || !row || !row.worker_id) {
+            // hide both cards
+            var d = document.getElementById('workerOfDayDesktop');
+            var m = document.getElementById('workerOfDayMobile');
+            if (d) d.style.display = 'none';
+            if (m) m.style.display = 'none';
+            return;
+        }
+
+        // Load worker profile + details
+        var { data: profile } = await supabaseClient
+            .from('profiles')
+            .select('id, full_name, avatar_url, location')
+            .eq('id', row.worker_id)
+            .eq('is_deleted', false)
+            .maybeSingle();
+
+        if (!profile) return;
+
+        var { data: details } = await supabaseClient
+            .from('worker_details')
+            .select('category, rating, review_count, neighbourhood')
+            .eq('id', row.worker_id)
+            .maybeSingle();
+
+        var name = profile.full_name || 'Worker';
+        var avatar = profile.avatar_url || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name) + '&background=2563eb&color=fff&size=128';
+        var category = (details && details.category) ? getCategoryDisplayName(details.category) : '';
+        var location = profile.location || 'Cameroon';
+        if (details && details.neighbourhood) {
+            location = details.neighbourhood + ', ' + location;
+        }
+        var rating = (details && details.rating) ? details.rating : 0;
+        var reviews = (details && details.review_count) ? details.review_count : 0;
+
+        var html = `
+            <div class="wod-badge">⭐ Worker of the Day</div>
+            <img src="${avatar}" alt="${escapeHtml(name)}" onerror="this.src='https://ui-avatars.com/api/?name=W&background=2563eb&color=fff&size=128'">
+            <h4>${escapeHtml(name)}</h4>
+            <div class="wod-cat">${escapeHtml(category)}</div>
+            <div class="wod-loc">📍 ${escapeHtml(location)}</div>
+            <div class="wod-rating">⭐ ${rating.toFixed(1)} (${reviews} reviews)</div>
+        `;
+
+        var desktop = document.getElementById('workerOfDayDesktop');
+        var mobile = document.getElementById('workerOfDayMobile');
+
+        if (desktop) {
+            desktop.innerHTML = html;
+            desktop.style.display = '';
+            desktop.onclick = function() { viewWorker(profile.id); };
+        }
+        if (mobile) {
+            mobile.innerHTML = '<div class="worker-of-day-card">' + html + '</div>';
+            mobile.style.display = '';
+            mobile.querySelector('.worker-of-day-card').onclick = function() { viewWorker(profile.id); };
+        }
+    } catch (e) {
+        console.log('[HandyMan] Worker of the Day skipped:', e.message);
+    }
+}
+window.loadWorkerOfTheDay = loadWorkerOfTheDay;
 // Expose needed functions
 window.setLanguage = setLanguage;
 window.t = t;
