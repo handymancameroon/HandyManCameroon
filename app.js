@@ -1,7 +1,7 @@
 /**
  * Handy Man Buea — Core Application Logic
- * Version: 1.7.6 (Category display fix + expanded categories)
- * Date: 16 December 2026
+ * Version: 1.7.7 (Complete FR translations for homepage slides + why section + nav_contact)
+ * Date: 18 December 2026
  *
  * SECURITY NOTES:
  * - Supabase credentials are loaded from config.js
@@ -69,6 +69,7 @@ const I18N = {
         nav_home: "Home",
         nav_workers: "Find Workers",
         nav_jobs: "Find Jobs",
+        nav_contact: "Contact Us",
         nav_join: "Join as Worker",
         nav_post: "Post a Job",
         nav_login: "Login",
@@ -236,6 +237,60 @@ const I18N = {
         budget: "Budget",
         not_specified: "Not specified",
         anonymous: "Anonymous",
+        // Homepage urgency slides
+        slide_gen_hook: "Help is closer than you think",
+        slide_gen_promise: "⚡ We’ve got you covered — get help in about 1 minute",
+        slide_car_hook: "Roadside emergency?",
+        slide_car_title: "Is your car broken in the middle of nowhere?",
+        slide_car_p: "Don’t panic. Local auto mechanics on Handy Man can help you get moving again — fast.",
+        slide_car_promise: "⚡ We’ve got mechanics nearby — help in about 1 minute",
+        slide_car_btn: "Find a Mechanic",
+        slide_elec_hook: "Power problem?",
+        slide_elec_title: "Stuck in darkness and need an electrician now?",
+        slide_elec_p: "Faulty wiring, no light, dangerous sparks — find a trusted electrician in your town right away.",
+        slide_elec_promise: "⚡ Electricians ready — connect in about 1 minute",
+        slide_elec_btn: "Find an Electrician",
+        slide_tutor_hook: "For your children’s future",
+        slide_tutor_title: "Do you need a home tutor for your kids?",
+        slide_tutor_p: "Math, English, exam prep — connect with teachers and tutors near you across Cameroon.",
+        slide_tutor_promise: "⚡ Tutors available — start in about 1 minute",
+        slide_tutor_btn: "Find a Tutor",
+        slide_job_hook: "Looking for work?",
+        slide_job_title: "Do you urgently need a job?",
+        slide_job_p: "Browse open jobs from real clients — plumbing, cleaning, driving, building and more — then contact them directly.",
+        slide_job_promise: "⚡ New jobs posted daily — check in about 1 minute",
+        slide_job_btn: "Find Jobs Now",
+        slide_plumb_hook: "Water everywhere?",
+        slide_plumb_title: "Leaking pipe or blocked toilet?",
+        slide_plumb_p: "Stop the damage. Reach a plumber in your area and get the fix started without the stress.",
+        slide_plumb_promise: "⚡ Plumbers on hand — help in about 1 minute",
+        slide_plumb_btn: "Find a Plumber",
+        slide_clean_hook: "Home or office a mess?",
+        slide_clean_title: "Need your place cleaned — today?",
+        slide_clean_p: "From deep cleaning to regular house help, find reliable cleaners near you.",
+        slide_clean_promise: "⚡ Cleaners ready — book in about 1 minute",
+        slide_clean_btn: "Find Cleaners",
+        slide_build_hook: "Building or renovating?",
+        slide_build_title: "Need a mason, carpenter or builder?",
+        slide_build_p: "From small repairs to full projects — skilled construction workers in Buea, Douala, Yaoundé and beyond.",
+        slide_build_promise: "⚡ Builders nearby — connect in about 1 minute",
+        slide_build_btn: "Find Builders",
+        slide_post_this: "Post this Job",
+        // Why Our Services Are Special
+        why_title: "Why Our Services Are Special",
+        why_intro: "Handy Man Cameroon is built for real life in Cameroon — trust, safety and speed when you need help at home, on the road, or at work.",
+        why_1_title: "We check & verify workers",
+        why_1_text: "Every profile goes through our process so you connect with real people — not random strangers online.",
+        why_2_title: "Rate workers after the job",
+        why_2_text: "Clients can leave honest ratings and comments so the best workers rise to the top for everyone.",
+        why_3_title: "Report bad behaviour anytime",
+        why_3_text: "If something goes wrong, clients can report a worker in one click — we take safety seriously.",
+        why_4_title: "Workers can report clients too",
+        why_4_text: "Fairness both ways: skilled workers are also protected if a client is dishonest or abusive.",
+        why_5_title: "Dedicated dispute team",
+        why_5_text: "Our dispute department reviews cases and steps in so problems don’t stay stuck between two people alone.",
+        why_6_title: "Technicians in your locality & quarter",
+        why_6_text: "Help is local — find plumbers, electricians and other pros in your town, neighbourhood and nearby quarters.",
         cat_Plumbing: "Plumbing",
         cat_Electrical: "Electrical",
         cat_Carpentry: "Carpentry",
@@ -274,10 +329,11 @@ const I18N = {
     },
     fr: {
         nav_home: "Accueil",
-        nav_workers: "Trouver des ouvriers",
-        nav_jobs: "Trouver des emplois",
+        nav_workers: "Ouvriers",
+        nav_jobs: "Emplois",
+        nav_contact: "Contact",
         nav_join: "Devenir ouvrier",
-        nav_post: "Publier un emploi",
+        nav_post: "Publier",
         nav_login: "Connexion",
         nav_logout: "Déconnexion",
         nav_profile: "Mon Profil",
@@ -443,6 +499,60 @@ const I18N = {
         budget: "Budget",
         not_specified: "Non précisé",
         anonymous: "Anonyme",
+        // Homepage urgency slides (FR)
+        slide_gen_hook: "L'aide est plus proche que vous ne le pensez",
+        slide_gen_promise: "⚡ On s'occupe de vous — de l'aide en environ 1 minute",
+        slide_car_hook: "Urgence sur la route ?",
+        slide_car_title: "Votre voiture est en panne au milieu de nulle part ?",
+        slide_car_p: "Pas de panique. Les mécaniciens auto locaux sur Handy Man peuvent vous remettre en route rapidement.",
+        slide_car_promise: "⚡ Mécaniciens à proximité — aide en environ 1 minute",
+        slide_car_btn: "Trouver un mécanicien",
+        slide_elec_hook: "Problème d'électricité ?",
+        slide_elec_title: "Dans le noir et besoin d'un électricien maintenant ?",
+        slide_elec_p: "Câblage défectueux, plus de lumière, étincelles dangereuses — trouvez un électricien de confiance dans votre ville tout de suite.",
+        slide_elec_promise: "⚡ Électriciens prêts — connexion en environ 1 minute",
+        slide_elec_btn: "Trouver un électricien",
+        slide_tutor_hook: "Pour l'avenir de vos enfants",
+        slide_tutor_title: "Avez-vous besoin d'un tuteur à domicile pour vos enfants ?",
+        slide_tutor_p: "Maths, anglais, préparation aux examens — connectez-vous avec des enseignants et tuteurs près de chez vous à travers le Cameroun.",
+        slide_tutor_promise: "⚡ Tuteurs disponibles — commencez en environ 1 minute",
+        slide_tutor_btn: "Trouver un tuteur",
+        slide_job_hook: "Vous cherchez du travail ?",
+        slide_job_title: "Avez-vous urgemment besoin d'un emploi ?",
+        slide_job_p: "Parcourez les emplois ouverts de vrais clients — plomberie, nettoyage, conduite, construction et plus — puis contactez-les directement.",
+        slide_job_promise: "⚡ Nouveaux emplois chaque jour — consultez en environ 1 minute",
+        slide_job_btn: "Voir les emplois",
+        slide_plumb_hook: "De l'eau partout ?",
+        slide_plumb_title: "Tuyau qui fuit ou toilettes bouchées ?",
+        slide_plumb_p: "Stoppez les dégâts. Contactez un plombier près de chez vous et lancez la réparation sans stress.",
+        slide_plumb_promise: "⚡ Plombiers disponibles — aide en environ 1 minute",
+        slide_plumb_btn: "Trouver un plombier",
+        slide_clean_hook: "Maison ou bureau en désordre ?",
+        slide_clean_title: "Besoin d'un nettoyage — aujourd'hui ?",
+        slide_clean_p: "Du grand ménage à l'aide ménagère régulière, trouvez des agents de nettoyage fiables près de chez vous.",
+        slide_clean_promise: "⚡ Agents de nettoyage prêts — réservez en environ 1 minute",
+        slide_clean_btn: "Trouver des agents de nettoyage",
+        slide_build_hook: "Construction ou rénovation ?",
+        slide_build_title: "Besoin d'un maçon, menuisier ou constructeur ?",
+        slide_build_p: "Des petites réparations aux grands projets — ouvriers du bâtiment qualifiés à Buea, Douala, Yaoundé et au-delà.",
+        slide_build_promise: "⚡ Constructeurs à proximité — connexion en environ 1 minute",
+        slide_build_btn: "Trouver des constructeurs",
+        slide_post_this: "Publier cet emploi",
+        // Why Our Services Are Special (FR)
+        why_title: "Pourquoi nos services sont spéciaux",
+        why_intro: "Handy Man Cameroun est conçu pour la vraie vie au Cameroun — confiance, sécurité et rapidité quand vous avez besoin d'aide à la maison, sur la route ou au travail.",
+        why_1_title: "Nous vérifions les ouvriers",
+        why_1_text: "Chaque profil passe par notre processus pour que vous vous connectiez avec de vraies personnes — pas des inconnus au hasard en ligne.",
+        why_2_title: "Notez les ouvriers après le travail",
+        why_2_text: "Les clients peuvent laisser des notes et commentaires honnêtes pour que les meilleurs ouvriers remontent pour tout le monde.",
+        why_3_title: "Signalez un mauvais comportement à tout moment",
+        why_3_text: "Si quelque chose ne va pas, les clients peuvent signaler un ouvrier en un clic — nous prenons la sécurité au sérieux.",
+        why_4_title: "Les ouvriers peuvent aussi signaler les clients",
+        why_4_text: "Équité des deux côtés : les ouvriers qualifiés sont aussi protégés si un client est malhonnête ou abusif.",
+        why_5_title: "Équipe de litiges dédiée",
+        why_5_text: "Notre service des litiges examine les cas et intervient pour que les problèmes ne restent pas bloqués entre deux personnes seules.",
+        why_6_title: "Techniciens dans votre localité et quartier",
+        why_6_text: "L'aide est locale — trouvez plombiers, électriciens et autres pros dans votre ville, quartier et alentours.",
         cat_Plumbing: "Plomberie",
         cat_Electrical: "Électricité",
         cat_Carpentry: "Menuiserie",
@@ -542,6 +652,8 @@ function applyLanguage() {
                 a.textContent = t('nav_workers');
             } else if (href.includes('jobs.html') && !a.hasAttribute('data-i18n')) {
                 a.textContent = t('nav_jobs');
+            } else if (href.includes('contact.html') && !a.hasAttribute('data-i18n')) {
+                a.textContent = t('nav_contact');
             } else if ((href.includes('join.html') || (href.includes('login.html') && a.id !== 'authBtn')) && !a.hasAttribute('data-i18n')) {
                 a.textContent = t('nav_join');
             } else if (href.includes('post-job.html') && !a.hasAttribute('data-i18n')) {
@@ -1327,3 +1439,4 @@ window.openShareModal = openShareModal;
 window.closeShareModal = closeShareModal;
 window.copyShareText = copyShareText;
 window.handleNotificationClick = handleNotificationClick;
+window.applyLanguage = applyLanguage;
