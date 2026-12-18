@@ -87,7 +87,7 @@
         .faq-cta .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     </style>
 
-    <!-- FAQ Schema (JSON-LD) for rich results -->
+    <!-- FAQ Schema (JSON-LD) for rich results — English kept for SEO -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -185,8 +185,8 @@
                 <a href="index.html" data-i18n="nav_home">Home</a>
                 <a href="workers.html" data-i18n="nav_workers">Find Workers</a>
                 <a href="jobs.html" data-i18n="nav_jobs">Find Jobs</a>
-                <a href="contact.html">Contact Us</a>
-                <a href="faq.html">FAQ</a>
+                <a href="contact.html" data-i18n="nav_contact">Contact Us</a>
+                <a href="faq.html" data-i18n="nav_faq">FAQ</a>
                 <a href="join.html" class="btn-secondary" data-i18n="nav_join">Join as Worker</a>
                 <a href="post-job.html" class="btn-secondary" data-i18n="nav_post">Post a Job</a>
                 <a href="login.html" class="btn-secondary" id="authBtn" data-i18n="nav_login">Login</a>
@@ -198,129 +198,129 @@
     <main class="faq-page">
         <div class="container">
             <div class="faq-intro">
-                <h1>Frequently Asked Questions</h1>
-                <p>Everything you need to know about finding trusted local help or offering your services on Handy Man Cameroon.</p>
+                <h1 data-i18n="faq_title">Frequently Asked Questions</h1>
+                <p data-i18n="faq_intro">Everything you need to know about finding trusted local help or offering your services on Handy Man Cameroon.</p>
             </div>
 
             <div class="faq-list" id="faqList">
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        What is Handy Man Cameroon?
+                        <span data-i18n="faq_q1">What is Handy Man Cameroon?</span>
                         <span class="icon">+</span>
                     </button>
-                    <div class="faq-answer">
+                    <div class="faq-answer" data-i18n="faq_a1">
                         Handy Man Cameroon is a free online marketplace that connects people who need services (clients) with skilled local workers such as plumbers, electricians, cleaners, carpenters, nannies, painters, masons and many more across Cameroon.
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        Is Handy Man Cameroon free to use?
+                        <span data-i18n="faq_q2">Is Handy Man Cameroon free to use?</span>
                         <span class="icon">+</span>
                     </button>
-                    <div class="faq-answer">
+                    <div class="faq-answer" data-i18n="faq_a2">
                         Yes. Browsing workers, posting jobs, creating a worker profile and contacting workers is completely free. There are no hidden fees on the platform.
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        Which towns and cities does Handy Man Cameroon cover?
+                        <span data-i18n="faq_q3">Which towns and cities does Handy Man Cameroon cover?</span>
                         <span class="icon">+</span>
                     </button>
-                    <div class="faq-answer">
+                    <div class="faq-answer" data-i18n="faq_a3">
                         We support workers and jobs in Buea, Limbe, Douala, Yaoundé, Bamenda, Bafoussam, Kribi, Kumba, Garoua, Maroua, Ngaoundéré, Bertoua, Ebolowa, Dschang, Nkongsamba, Edéa, Mutengene, Tiko and many other towns across Cameroon. You can also enter a custom town.
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        How do I find a worker?
+                        <span data-i18n="faq_q4">How do I find a worker?</span>
                         <span class="icon">+</span>
                     </button>
                     <div class="faq-answer">
-                        Go to the <a href="workers.html">Find Workers</a> page. You can filter by category or town, or type a skill or name in the search box. Click any worker card to see their full profile, portfolio photos, ratings and contact buttons (WhatsApp or Call).
+                        <span data-i18n="faq_a4_part1">Go to the</span> <a href="workers.html" data-i18n="nav_workers">Find Workers</a> <span data-i18n="faq_a4_part2">page. You can filter by category or town, or type a skill or name in the search box. Click any worker card to see their full profile, portfolio photos, ratings and contact buttons (WhatsApp or Call).</span>
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        How do I post a job?
+                        <span data-i18n="faq_q5">How do I post a job?</span>
                         <span class="icon">+</span>
                     </button>
                     <div class="faq-answer">
-                        Create a free account on the <a href="login.html">Login / Register</a> page, then go to <a href="post-job.html">Post a Job</a>. Fill in the job title, category, description, town and optional budget. Workers in that category will be notified automatically.
+                        <span data-i18n="faq_a5_part1">Create a free account on the</span> <a href="login.html" data-i18n="login_title">Login / Register</a> <span data-i18n="faq_a5_part2">page, then go to</span> <a href="post-job.html" data-i18n="nav_post">Post a Job</a>. <span data-i18n="faq_a5_part3">Fill in the job title, category, description, town and optional budget. Workers in that category will be notified automatically.</span>
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        How do I join as a worker / service provider?
+                        <span data-i18n="faq_q6">How do I join as a worker / service provider?</span>
                         <span class="icon">+</span>
                     </button>
                     <div class="faq-answer">
-                        Register a free account and choose “Offering services (Worker)”, or log in and visit <a href="join.html">Join as Worker</a>. Add your town, main skill/category, description of services, years of experience and optional profile + portfolio photos. Your profile will appear on the Find Workers page so clients can contact you.
+                        <span data-i18n="faq_a6_part1">Register a free account and choose “Offering services (Worker)”, or log in and visit</span> <a href="join.html" data-i18n="nav_join">Join as Worker</a>. <span data-i18n="faq_a6_part2">Add your town, main skill/category, description of services, years of experience and optional profile + portfolio photos. Your profile will appear on the Find Workers page so clients can contact you.</span>
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        How do payments work?
+                        <span data-i18n="faq_q7">How do payments work?</span>
                         <span class="icon">+</span>
                     </button>
-                    <div class="faq-answer">
+                    <div class="faq-answer" data-i18n="faq_a7">
                         Handy Man Cameroon does not process or hold any payments. Clients and workers agree on the price and payment method directly (cash, MTN Mobile Money, Orange Money, etc.). Always discuss and agree on the price clearly before the work starts.
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        Is it safe to contact workers or clients?
+                        <span data-i18n="faq_q8">Is it safe to contact workers or clients?</span>
                         <span class="icon">+</span>
                     </button>
-                    <div class="faq-answer">
+                    <div class="faq-answer" data-i18n="faq_a8">
                         We strongly recommend checking ratings and reviews before hiring or accepting work. Meet in public places when possible, verify identity, and never send money in advance to someone you have not met. Use the Report button on any profile or job if you experience a problem.
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        Can I use the site in French?
+                        <span data-i18n="faq_q9">Can I use the site in French?</span>
                         <span class="icon">+</span>
                     </button>
-                    <div class="faq-answer">
+                    <div class="faq-answer" data-i18n="faq_a9">
                         Yes. Handy Man Cameroon supports both English and French. Many pages detect your browser language or provide a language switcher.
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        How do I report a problem, scam or fake profile?
+                        <span data-i18n="faq_q10">How do I report a problem, scam or fake profile?</span>
                         <span class="icon">+</span>
                     </button>
                     <div class="faq-answer">
-                        On every worker profile and job page you will find a “Report” button. You can also send us a message through the <a href="contact.html">Contact Us</a> page. Our team reviews every report as quickly as possible.
+                        <span data-i18n="faq_a10_part1">On every worker profile and job page you will find a “Report” button. You can also send us a message through the</span> <a href="contact.html" data-i18n="nav_contact">Contact Us</a> <span data-i18n="faq_a10_part2">page. Our team reviews every report as quickly as possible.</span>
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <button class="faq-question" type="button">
-                        Do I need an account to browse workers or jobs?
+                        <span data-i18n="faq_q11">Do I need an account to browse workers or jobs?</span>
                         <span class="icon">+</span>
                     </button>
-                    <div class="faq-answer">
+                    <div class="faq-answer" data-i18n="faq_a11">
                         No. Anyone can browse workers and open jobs without creating an account. You only need a free account to post a job, create a worker profile, leave ratings or access your dashboard.
                     </div>
                 </div>
             </div>
 
             <div class="faq-cta">
-                <h2>Still have questions?</h2>
-                <p>We are happy to help. Reach out anytime.</p>
+                <h2 data-i18n="faq_cta_title">Still have questions?</h2>
+                <p data-i18n="faq_cta_text">We are happy to help. Reach out anytime.</p>
                 <div class="btn-row">
-                    <a href="contact.html" class="btn-primary">Contact Us</a>
-                    <a href="workers.html" class="btn-secondary">Find Workers</a>
-                    <a href="post-job.html" class="btn-secondary">Post a Job</a>
+                    <a href="contact.html" class="btn-primary" data-i18n="nav_contact">Contact Us</a>
+                    <a href="workers.html" class="btn-secondary" data-i18n="nav_workers">Find Workers</a>
+                    <a href="post-job.html" class="btn-secondary" data-i18n="nav_post">Post a Job</a>
                 </div>
             </div>
         </div>
@@ -328,12 +328,12 @@
 
     <footer class="footer">
         <div class="container">
-            <p>Handy Man Cameroon — Find trusted local help across Cameroon.</p>
+            <p data-i18n="footer_tagline">Handy Man Cameroon — Find trusted local help across Cameroon.</p>
             <p style="margin-top:8px;">
-                <a href="workers.html">Find Workers</a> ·
-                <a href="jobs.html">Find Jobs</a> ·
-                <a href="faq.html">FAQ</a> ·
-                <a href="contact.html">Contact Us</a>
+                <a href="workers.html" data-i18n="nav_workers">Find Workers</a> ·
+                <a href="jobs.html" data-i18n="nav_jobs">Find Jobs</a> ·
+                <a href="faq.html" data-i18n="nav_faq">FAQ</a> ·
+                <a href="contact.html" data-i18n="nav_contact">Contact Us</a>
             </p>
         </div>
     </footer>
