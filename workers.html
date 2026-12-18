@@ -26,7 +26,6 @@
     <meta name="geo.region" content="CM">
     <meta name="geo.placename" content="Cameroon">
 
-    <!-- Favicon + Icons + Web App Manifest (SEO + mobile) -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/favicon.svg">
@@ -49,7 +48,7 @@
                 <a href="index.html" data-i18n="nav_home">Home</a>
                 <a href="workers.html" data-i18n="nav_workers">Find Workers</a>
                 <a href="jobs.html" data-i18n="nav_jobs">Find Jobs</a>
-                <a href="contact.html">Contact Us</a>
+                <a href="contact.html" data-i18n="contact_us">Contact Us</a>
                 <a href="join.html" class="btn-secondary" data-i18n="nav_join">Join as Worker</a>
                 <a href="post-job.html" class="btn-secondary" data-i18n="nav_post">Post a Job</a>
                 <a href="login.html" class="btn-secondary" id="authBtn" data-i18n="nav_login">Login</a>
@@ -124,7 +123,7 @@
                 </select>
                 <button type="button" onclick="performSearch()" class="btn-primary" data-i18n="search">Search</button>
             </div>
-            <p id="othersHint" style="display:none;color:var(--text-light);font-size:0.9rem;margin:8px 0 12px;">
+            <p id="othersHint" data-i18n="others_hint_workers" style="display:none;color:var(--text-light);font-size:0.9rem;margin:8px 0 12px;">
                 Showing workers in custom / other categories (skills not in the main list).
             </p>
             <div class="worker-grid" id="searchResults">
@@ -137,6 +136,18 @@
     <script src="config.js"></script>
     <script src="app.js"></script>
     <script>
+        (function addPageI18n() {
+            if (typeof I18N === 'undefined') return;
+            if (I18N.en) {
+                I18N.en.contact_us = I18N.en.contact_us || "Contact Us";
+                I18N.en.others_hint_workers = I18N.en.others_hint_workers || "Showing workers in custom / other categories (skills not in the main list).";
+            }
+            if (I18N.fr) {
+                I18N.fr.contact_us = I18N.fr.contact_us || "Contactez-nous";
+                I18N.fr.others_hint_workers = I18N.fr.others_hint_workers || "Affichage des ouvriers dans des catégories personnalisées / autres (compétences hors liste principale).";
+            }
+        })();
+
         var STANDARD_CATEGORIES = [
             'Plumbing', 'Electrical', 'Carpentry', 'Cleaning', 'Painting', 'Masonry',
             'Builder', 'Welder',
@@ -212,7 +223,7 @@
                 console.error(err);
                 var container = document.getElementById('searchResults');
                 if (container) {
-                    container.innerHTML = '<p class="empty">Could not load page. Please refresh.</p>';
+                    container.innerHTML = '<p class="empty">' + (typeof t === 'function' ? t('error') : 'Could not load page. Please refresh.') + '</p>';
                 }
             }
         });
@@ -237,10 +248,13 @@
             var town = townEl ? townEl.value : '';
 
             container.innerHTML = '<p class="loading">' + (typeof t === 'function' ? t('loading') : 'Searching...') + '</p>';
-            if (hint) hint.style.display = (category === 'Others') ? 'block' : 'none';
+            if (hint) {
+                hint.style.display = (category === 'Others') ? 'block' : 'none';
+                if (category === 'Others' && typeof t === 'function') hint.textContent = t('others_hint_workers');
+            }
 
             if (typeof supabaseClient === 'undefined' || !supabaseClient) {
-                container.innerHTML = '<p class="empty">Cannot load workers. Please refresh.</p>';
+                container.innerHTML = '<p class="empty">' + (typeof t === 'function' ? t('cannot_connect') : 'Cannot load workers. Please refresh.') + '</p>';
                 searchInProgress = false;
                 return;
             }
@@ -334,7 +348,7 @@
                             '<h3>' + name3 + '</h3>' +
                             '<p class="worker-category">' + catLabel + '</p>' +
                             '<p class="worker-location">📍 ' + loc3 + '</p>' +
-                            '<button class="btn-small">View Profile</button>' +
+                            '<button class="btn-small">' + (typeof t === 'function' ? t('view_profile') : 'View Profile') + '</button>' +
                             '</div>';
                     }
                     container.innerHTML = html;
