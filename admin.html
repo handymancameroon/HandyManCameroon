@@ -1316,6 +1316,120 @@
         if (!res.data || res.data.length === 0) { alert('Delete did not apply.'); return; }
         loadContactMails();
     }
+            /* ========== WORKER OF THE DAY ADMIN ========== */
+    var WOD_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var wodWorkersCache = [];
+
+    async function loadWorkerOfDayAdmin() {
+        var grid = document.getElementById('wodAdminGrid');
+        if (!grid || !supabaseClient) {
+            if (grid) grid.innerHTML = '<p class="empty-dashboard">Cannot connect.</p>';
+            return;
+        }
+        grid.innerHTML = '<p class="loading">Loading workers and assignments...</p>';
+        try {
+            var workersRes = await supabaseClient
+                .from('profiles')
+                .select('id, full_name, avatar_url, location')
+                .eq('is_worker', true)
+                .eq('is_deleted', false)
+                .order('full_name', { ascending: true })
+                .limit(500);
+            wodWorkersCache = workersRes.data || [];
+
+            var assignRes = await supabaseClient
+                .from('worker_of_the_day')
+                .select('day_of_week, worker_id');
+            var assignMap = {};
+            (assignRes.data || []).forEach(function (row) {
+                assignMap[row.day_of_week] = row.worker_id;
+            });
+
+            var today = new Date().getDay();
+            var html = '';
+            for (var d = 0; d < 7; d++) {
+                var currentId = assignMap[d] || '';
+                var currentWorker = null;
+                for (var i = 0; i < wodWorkersCache.length; i++) {
+                    if (wodWorkersCache[i].id === currentId) {
+                        currentWorker = wodWorkersCache[i];
+                        break;
+                    }
+                }
+                var currentHtml = currentWorker
+                    ? ('<img src="' + (currentWorker.avatar_url || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(currentWorker.full_name || 'W') + '&background=2563eb&color=fff&size=96')) + '" alt="">' +
+                       '<div><strong>' + escapeHtml(currentWorker.full_name || 'Worker') + '</strong><br>' +
+                       '<span style="font-size:0.85rem;color:var(--text-light);">' + escapeHtml(currentWorker.location || '') + '</span></div>')
+                    : '<span style="color:var(--text-light);">No worker assigned</span>';
+
+                var options = '<option value="">— None —</option>';
+                wodWorkersCache.forEach(function (w) {
+                    var sel = (w.id === currentId) ? ' selected' : '';
+                    options += '<option value="' + w.id + '"' + sel + '>' + escapeHtml(w.full_name || 'Worker') +
+                        (w.location ? ' (' + escapeHtml(w.location) + ')' : '') + '</option>';
+                });
+
+                html +=
+                    '<div class="wod-day-card' + (d === today ? ' today-highlight' : '') + '">' +
+                    '<h3>' + WOD_DAY_NAMES[d] + (d === today ? ' · Today' : '') + '</h3>' +
+                    '<div class="wod-current" id="wodCurrent' + d + '">' + currentHtml + '</div>' +
+                    '<select id="wodSelect' + d + '">' + options + '</select>' +
+                    '<button type="button" class="btn-primary full" onclick="saveWorkerOfDay(' + d + ')">Save</button>' +
+                    '<div class="wod-save-status" id="wodStatus' + d + '"></div>' +
+                    '</div>';
+            }
+            grid.innerHTML = html;
+        } catch (err) {
+            console.error(err);
+            grid.innerHTML = '<p class="empty-dashboard">Error loading Worker of the Day. Check table + RLS.</p>';
+        }
+    }
+
+    async function saveWorkerOfDay(day) {
+        if (!supabaseClient) return;
+        day = parseInt(day, 10);
+        if (isNaN(day) || day < 0 || day > 6) return;
+        var select = document.getElementById('wodSelect' + day);
+        var status = document.getElementById('wodStatus' + day);
+        if (!select) return;
+        var workerId = select.value || null;
+        if (status) status.textContent = 'Saving...';
+        try {
+            var { error } = await supabaseClient
+                .from('worker_of_the_day')
+                .upsert(
+                    [{ day_of_week: day, worker_id: workerId, updated_at: new Date().toISOString() }],
+                    { onConflict: 'day_of_week' }
+                );
+            if (error) {
+                if (status) status.innerHTML = '<span style="color:#ef4444;">Error: ' + escapeHtml(error.message) + '</span>';
+                return;
+            }
+            if (status) status.innerHTML = '<span style="color:#22c55e;">Saved!</span>';
+            var currentBox = document.getElementById('wodCurrent' + day);
+            if (currentBox) {
+                if (!workerId) {
+                    currentBox.innerHTML = '<span style="color:var(--text-light);">No worker assigned</span>';
+                } else {
+                    var w = null;
+                    for (var i = 0; i < wodWorkersCache.length; i++) {
+                        if (wodWorkersCache[i].id === workerId) { w = wodWorkersCache[i]; break; }
+                    }
+                    if (w) {
+                        var av = w.avatar_url || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(w.full_name || 'W') + '&background=2563eb&color=fff&size=96');
+                        currentBox.innerHTML =
+                            '<img src="' + av + '" alt="">' +
+                            '<div><strong>' + escapeHtml(w.full_name || 'Worker') + '</strong><br>' +
+                            '<span style="font-size:0.85rem;color:var(--text-light);">' + escapeHtml(w.location || '') + '</span></div>';
+                    }
+                }
+            }
+            setTimeout(function () { if (status) status.textContent = ''; }, 2500);
+        } catch (err) {
+            console.error(err);
+            if (status) status.innerHTML = '<span style="color:#ef4444;">Something went wrong.</span>';
+        }
+    }
     </script>
 </body>
 </html>
